@@ -11,6 +11,7 @@ export default function CheckoutPage() {
   const [addressId, setAddressId] = useState(addresses[0]?.id || '');
   const [storeMatch, setStoreMatch] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [upiApp, setUpiApp] = useState('PhonePe');
   const [newAddr, setNewAddr] = useState({ label: 'New Address', street: '', city: 'Jaipur', pincode: '302001', latitude: 26.9124, longitude: 75.7873 });
   const [showAddrForm, setShowAddrForm] = useState(addresses.length === 0);
   const [error, setError] = useState('');
@@ -112,14 +113,36 @@ export default function CheckoutPage() {
         <label style={{ display: 'flex', gap: 10, padding: 10, border: '1px solid var(--border)', borderRadius: 8 }}>
           <input type="radio" name="pay" checked={paymentMethod === 'online_simulated'} onChange={() => setPaymentMethod('online_simulated')} />
           <div>
-            <strong>Online Payment (Academic Simulation Mode)</strong>
-            <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>Simulates instant UPI/Card authorization with receipt reference; no real money charged.</div>
+            <strong>Online Payment (UPI QR Scanner / PhonePe / Paytm)</strong>
+            <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>Academic Simulation Mode: Instant UPI verification &amp; receipt without charging real money.</div>
           </div>
         </label>
+        {paymentMethod === 'online_simulated' && (
+          <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: 12, padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, alignItems: 'center' }}>
+            <div style={{ textAlign: 'center' }}>
+              <svg width="110" height="110" viewBox="0 0 120 120" style={{ background: '#fff', padding: 6, border: '1px solid #cbd5e1', borderRadius: 8 }}>
+                <rect x="8" y="8" width="28" height="28" fill="none" stroke="#0f172a" strokeWidth="5" /><rect x="16" y="16" width="12" height="12" fill="#0f172a" />
+                <rect x="84" y="8" width="28" height="28" fill="none" stroke="#0f172a" strokeWidth="5" /><rect x="92" y="16" width="12" height="12" fill="#0f172a" />
+                <rect x="8" y="84" width="28" height="28" fill="none" stroke="#0f172a" strokeWidth="5" /><rect x="16" y="92" width="12" height="12" fill="#0f172a" />
+                <rect x="48" y="48" width="18" height="18" fill="#0c831f" /><rect x="74" y="74" width="20" height="20" fill="#0f172a" />
+              </svg>
+              <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>nearcart@upi</div>
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>Choose UPI App (Simulated):</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {['PhonePe', 'Paytm', 'GPay'].map((app) => (
+                  <button key={app} type="button" className={`btn ${upiApp === app ? 'btn-primary' : ''}`} onClick={() => setUpiApp(app)}>{app}</button>
+                ))}
+              </div>
+              <div className="alert alert-info" style={{ fontSize: '0.8rem' }}>Selected {upiApp} &middot; INR {(cart.subtotal + 20).toFixed(2)}</div>
+            </div>
+          </div>
+        )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8 }}>
           <strong>Grand Total: INR {(cart.subtotal + 20).toFixed(2)}</strong>
           <button className="btn btn-primary" disabled={!storeMatch?.eligible || cart.items.length === 0} onClick={placeOrder}>
-            Confirm &amp; Place Order
+            {paymentMethod === 'online_simulated' ? `Confirm & Pay via ${upiApp}` : 'Confirm & Place Order'}
           </button>
         </div>
       </section>

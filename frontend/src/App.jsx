@@ -37,7 +37,7 @@ export default function App() {
         </Routes>
         <footer style={{ background: '#0f172a', color: '#cbd5e1', padding: '28px 16px', marginTop: 28 }}>
           <div className="container" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, fontSize: '0.85rem' }}>
-            <strong>NearCart — Hyperlocal E-Commerce Platform</strong>
+            <strong>NearCart — Hyperlocal E-Commerce Platform · Developed by Kartik Sharma</strong>
             <span>React + Laravel REST API + MySQL · Haversine 15 km Routing · OWASP Security &amp; AWS Cloud</span>
           </div>
         </footer>

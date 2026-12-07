@@ -1,6 +1,6 @@
 # Hyperlocal E-Commerce Platform with Nearby Store Delivery Using Cloud and Security
 
-**Program:** BCA (Cloud and Cyber Security), Semester 6 — Amity University Online  
+**Developer:** Kartik Sharma (BCA Cloud and Cyber Security, Semester 6 — Amity University Online)  
 **Project Guide:** Pawan Saini (Full Stack Developer, 10+ years of experience)  
 **Tech Stack:** React (Frontend), Laravel REST API (Backend), MySQL (Database), AWS (Cloud)
 
