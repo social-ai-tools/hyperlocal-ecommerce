@@ -19,19 +19,20 @@ class CatalogController extends Controller
 
     public function nearbyStores(Request $request)
     {
-        $lat = $request->input('lat');
-        $lng = $request->input('lng');
+        $hasCoords = $request->filled('lat') && $request->filled('lng');
+        $lat = $hasCoords ? (float) $request->input('lat') : null;
+        $lng = $hasCoords ? (float) $request->input('lng') : null;
 
         $stores = Store::orderBy('name')->get()->map(function ($store) use ($lat, $lng) {
             $distance = ($lat !== null && $lng !== null)
-                ? Geo::haversineKm((float) $lat, (float) $lng, (float) $store->latitude, (float) $store->longitude)
+                ? Geo::haversineKm($lat, $lng, (float) $store->latitude, (float) $store->longitude)
                 : null;
             $store->distance_km = $distance;
             $store->within_radius = $distance === null ? true : ($distance <= Geo::MAX_RADIUS_KM);
             return $store;
         });
 
-        if ($lat !== null && $lng !== null) {
+        if ($hasCoords) {
             $stores = $stores->filter(fn ($s) => $s->within_radius)->sortBy('distance_km')->values();
         }
 
@@ -40,13 +41,14 @@ class CatalogController extends Controller
 
     public function products(Request $request)
     {
-        $lat = $request->input('lat');
-        $lng = $request->input('lng');
+        $hasCoords = $request->filled('lat') && $request->filled('lng');
+        $lat = $hasCoords ? (float) $request->input('lat') : null;
+        $lng = $hasCoords ? (float) $request->input('lng') : null;
 
         $eligibleStoreIds = null;
-        if ($lat !== null && $lng !== null) {
+        if ($hasCoords) {
             $eligibleStoreIds = Store::where('is_open', true)->get()
-                ->filter(fn ($s) => Geo::haversineKm((float) $lat, (float) $lng, (float) $s->latitude, (float) $s->longitude) <= Geo::MAX_RADIUS_KM)
+                ->filter(fn ($s) => Geo::haversineKm($lat, $lng, (float) $s->latitude, (float) $s->longitude) <= Geo::MAX_RADIUS_KM)
                 ->pluck('id')
                 ->all();
         }
@@ -69,6 +71,10 @@ class CatalogController extends Controller
             $product->nearby_store_count = $matching->count();
             return $product;
         });
+
+        if ($request->boolean('only_in_stock')) {
+            $products = $products->filter(fn ($p) => $p->nearby_store_count > 0)->values();
+        }
 
         return response()->json(['products' => $products]);
     }

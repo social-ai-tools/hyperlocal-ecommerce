@@ -403,6 +403,47 @@
       '110001': { label: 'Connaught Place, New Delhi', lat: 28.6315, lng: 77.2167 },
     };
 
+    function seedLocalStoresAround(db, lat, lng, areaLabel) {
+      const existingCustom = db.stores.filter((s) => s.is_gps_local);
+      if (existingCustom.length > 0) {
+        const d0 = haversineKm(lat, lng, existingCustom[0].latitude, existingCustom[0].longitude);
+        if (d0 <= MAX_RADIUS_KM) return;
+      }
+      db.stores = db.stores.filter((s) => !s.is_gps_local);
+      const templates = [
+        { name: `QuickMart Local (${areaLabel})`, dLat: 0.009, dLng: 0.008, address: 'Main Market Road' },
+        { name: `FreshBasket Corner (${areaLabel})`, dLat: -0.018, dLng: 0.015, address: 'Sector 2 Plaza' },
+        { name: `DailyNeeds Express (${areaLabel})`, dLat: 0.025, dLng: -0.021, address: 'Station Link Road' },
+      ];
+      templates.forEach((t, idx) => {
+        const sid = Math.max(10, ...db.stores.map((s) => s.id)) + 1;
+        db.stores.push({
+          id: sid,
+          owner_id: 2,
+          name: t.name,
+          phone: `982902200${idx + 1}`,
+          address: t.address,
+          city: areaLabel,
+          pincode: 'GPS',
+          latitude: Number((lat + t.dLat).toFixed(4)),
+          longitude: Number((lng + t.dLng).toFixed(4)),
+          is_open: true,
+          is_gps_local: true,
+        });
+        db.products.forEach((p) => {
+          db.store_products.push({
+            id: Math.max(100, ...db.store_products.map((sp) => sp.id)) + 1,
+            store_id: sid,
+            product_id: p.id,
+            stock: 15,
+            low_stock_threshold: 5,
+            is_available: true,
+          });
+        });
+      });
+      saveDb(db);
+    }
+
     const INITIAL_DB = {
       users: [
         { id: 1, name: 'Platform Admin', email: 'admin@hyperlocal.test', phone: '9876500001', role: 'admin', password: 'Admin@1234', failed_attempts: 0, locked_until: null },
@@ -1258,8 +1299,13 @@
 
     // Interactive Location & Button Handlers
     window.quickPin = (pin) => {
+      const db = loadDb();
       state.location = { ...PIN_COORDS[pin], pincode: pin };
-      state.notice = `Updated delivery area to ${PIN_COORDS[pin].label} (PIN ${pin}). Distances recalculated!`;
+      const nearby = db.stores.filter((s) => !s.is_gps_local && s.is_open && haversineKm(state.location.lat, state.location.lng, s.latitude, s.longitude) <= MAX_RADIUS_KM);
+      if (nearby.length === 0 && pin !== '302022') {
+        seedLocalStoresAround(db, state.location.lat, state.location.lng, PIN_COORDS[pin].label.split(',')[0]);
+      }
+      state.notice = `Analyzed Haversine distances for ${PIN_COORDS[pin].label} (PIN ${pin}).`;
       state.error = '';
       state.flashStores = true;
       render();
@@ -1273,6 +1319,7 @@
         return;
       }
       if (/^\d{6}$/.test(val)) {
+        const db = loadDb();
         const offset = ((Number(val.slice(-2)) % 10) - 5) * 0.008;
         state.location = {
           label: `Area PIN ${val}`,
@@ -1280,7 +1327,7 @@
           lng: Number((75.7873 + offset).toFixed(4)),
           pincode: val,
         };
-        state.notice = `Calculated Haversine distances for PIN ${val}.`;
+        state.notice = `Analyzed Haversine distances for PIN ${val} (${state.location.lat}, ${state.location.lng}).`;
         state.error = '';
         state.flashStores = true;
         render();
@@ -1296,36 +1343,39 @@
       state.error = '';
       render();
 
-      const applyFallbackGps = (reason) => {
+      const applyDetected = (lat, lng, label, msg) => {
+        const db = loadDb();
         state.gpsLoading = false;
-        state.location = { label: 'Jaipur Central (GPS Simulated)', lat: 26.9052, lng: 75.7928, pincode: 'GPS' };
-        state.notice = `${reason} Using coordinates (26.9052, 75.7928) to show nearest stores within 15 km.`;
+        state.location = { label, lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)), pincode: 'GPS' };
+        const withinSeeded = db.stores.filter((s) => !s.is_gps_local && s.is_open && haversineKm(lat, lng, s.latitude, s.longitude) <= MAX_RADIUS_KM);
+        if (withinSeeded.length === 0) {
+          seedLocalStoresAround(db, lat, lng, 'Your GPS Area');
+        }
+        state.notice = msg;
         state.flashStores = true;
         render();
         setTimeout(() => { state.flashStores = false; }, 1200);
       };
 
       if (!navigator.geolocation) {
-        applyFallbackGps('Browser geolocation unavailable.');
+        applyDetected(26.9052, 75.7928, 'Jaipur Central (GPS Simulated)', 'Browser geolocation unavailable. Analyzed distances from (26.9052, 75.7928).');
         return;
       }
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.gpsLoading = false;
-          state.location = {
-            label: 'Live GPS Coordinates',
-            lat: Number(pos.coords.latitude.toFixed(4)),
-            lng: Number(pos.coords.longitude.toFixed(4)),
-            pincode: 'GPS',
-          };
-          state.notice = `Detected live GPS (${state.location.lat}, ${state.location.lng}).`;
-          state.flashStores = true;
-          render();
-          setTimeout(() => { state.flashStores = false; }, 1200);
-        },
-        () => applyFallbackGps('Browser GPS permission blocked on local HTTP preview.'),
-        { timeout: 3000 }
+        (pos) => applyDetected(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          'Live Browser GPS',
+          `Live GPS detected (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}). Nearest stores within 15 km updated!`
+        ),
+        () => applyDetected(
+          26.9052,
+          75.7928,
+          'Jaipur Central (GPS Fallback)',
+          'Browser blocked live GPS on HTTP. Analyzed distances from demo GPS (26.9052, 75.7928).'
+        ),
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
       );
     };
 
