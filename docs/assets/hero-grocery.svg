@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e7c796"/><stop offset="100%" stop-color="#c69b5b"/></linearGradient>
+  </defs>
+  <circle cx="340" cy="210" r="185" fill="#ffffff" opacity="0.08"/>
+  <circle cx="340" cy="210" r="135" fill="#ffffff" opacity="0.10"/>
+  <!-- Baguettes & Greens poking out -->
+  <ellipse cx="265" cy="118" rx="34" ry="76" fill="#d97706" transform="rotate(-14 265 118)"/>
+  <circle cx="356" cy="118" r="46" fill="#22c55e"/>
+  <circle cx="386" cy="134" r="36" fill="#16a34a"/>
+  <rect x="296" y="72" width="44" height="110" rx="8" fill="#e0f2fe"/>
+  <!-- Paper Bag -->
+  <path d="M206 168 L444 168 L424 366 Q325 380 226 366 Z" fill="url(#bag)" stroke="#9a723d" stroke-width="3"/>
+  <rect x="248" y="220" width="154" height="82" rx="14" fill="#ffffff" opacity="0.92"/>
+  <text x="325" y="256" font-family="system-ui,sans-serif" font-size="22" font-weight="800" fill="#0f766e" text-anchor="middle">NearCart</text>
+  <text x="325" y="280" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">15 KM LOCAL DELIVERY</text>
+  <!-- Front Tomatoes -->
+  <circle cx="192" cy="330" r="38" fill="#ef4444"/>
+  <circle cx="458" cy="336" r="32" fill="#facc15"/>
+</svg>

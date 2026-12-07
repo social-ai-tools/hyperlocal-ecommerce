@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f8f2ea"/></radialGradient>
+    <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg)"/>
+  <ellipse cx="200" cy="332" rx="135" ry="18" fill="#cbd5e1" opacity="0.55"/>
+  <!-- Bread Loaf -->
+  <path d="M84 196 Q84 114 180 114 Q276 114 276 196 L276 300 Q276 314 260 314 L100 314 Q84 314 84 300 Z" fill="url(#crust)"/>
+  <path d="M120 132 Q140 150 156 132 M180 128 Q200 148 216 128" fill="none" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+  <!-- Front Slice -->
+  <path d="M188 212 Q188 158 258 158 Q328 158 328 212 L320 312 Q320 322 308 322 L208 322 Q196 322 196 312 Z" fill="#fde68a" stroke="#b45309" stroke-width="7"/>
+  <circle cx="236" cy="222" r="3" fill="#78350f"/><circle cx="272" cy="206" r="2.5" fill="#92400e"/>
+  <circle cx="288" cy="244" r="3" fill="#78350f"/><circle cx="248" cy="264" r="2.5" fill="#92400e"/>
+  <circle cx="225" cy="285" r="2.8" fill="#b45309"/><circle cx="278" cy="288" r="2.8" fill="#78350f"/>
+</svg>

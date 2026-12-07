@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eaf4fb"/></radialGradient>
+    <linearGradient id="carton" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg)"/>
+  <ellipse cx="200" cy="338" rx="120" ry="17" fill="#cbd5e1" opacity="0.55"/>
+  <!-- Carton -->
+  <path d="M115 112 L145 72 L225 72 L245 112 Z" fill="#0284c7"/>
+  <rect x="115" y="112" width="130" height="212" rx="10" fill="url(#carton)" stroke="#38bdf8" stroke-width="2.5"/>
+  <rect x="115" y="168" width="130" height="86" fill="#0284c7"/>
+  <circle cx="180" cy="140" r="18" fill="#0ea5e9" opacity="0.2"/>
+  <path d="M180 128 C180 128 190 140 190 146 A10 10 0 1 1 170 146 C170 140 180 128 180 128 Z" fill="#0284c7"/>
+  <text x="180" y="204" font-family="system-ui,sans-serif" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">FRESH MILK</text>
+  <text x="180" y="226" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#bae6fd" text-anchor="middle">PASTEURIZED · 1 LITER</text>
+  <!-- Glass of Milk -->
+  <path d="M262 212 L322 212 L312 324 L272 324 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+  <path d="M266 236 L318 236 L310 320 L274 320 Z" fill="#f8fafc"/>
+  <ellipse cx="292" cy="236" rx="26" ry="5" fill="#e0f2fe"/>
+</svg>

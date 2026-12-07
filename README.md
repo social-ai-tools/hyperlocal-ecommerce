@@ -22,11 +22,9 @@ Traditional e-commerce platforms ship daily essentials from distant regional war
 ```text
 hyperlocal-ecommerce/
 ├── frontend/                     # React + Vite web application (Customer, Store Owner, Admin)
-├── backend/                      # Laravel REST API (place hyperlocal-backend-laravel.zip contents here)
-├── docs/                         # Self-contained GitHub Pages live demo (index.html)
-├── PROJECT_MASTER_DOCUMENT.md    # Amity portal fields, 19-module spec, certificates, survey, viva
-├── Hyperlocal_Ecommerce_Extended_Abstract.md
-├── .gitignore                    # Excludes .env, node_modules, vendor, secrets
+├── backend/                      # Laravel REST API (12 models, 5 controllers, Sanctum RBAC, Haversine)
+├── docs/                         # Self-contained GitHub Pages live demo (index.html + assets)
+├── .gitignore                    # Excludes .env, node_modules, vendor, local report docs
 └── README.md
 ```
 

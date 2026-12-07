@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f2f6f0"/></radialGradient>
+    <radialGradient id="tom" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff7a6b"/><stop offset="55%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg)"/>
+  <ellipse cx="200" cy="332" rx="135" ry="18" fill="#cbd5e1" opacity="0.55"/>
+  <!-- Back Tomato -->
+  <circle cx="238" cy="180" r="72" fill="url(#tom)"/>
+  <path d="M238 108 L226 124 L238 118 L252 126 Z" fill="#15803d"/>
+  <!-- Left Tomato -->
+  <circle cx="145" cy="228" r="76" fill="url(#tom)"/>
+  <ellipse cx="118" cy="196" rx="16" ry="9" fill="#ffffff" opacity="0.35" transform="rotate(-30 118 196)"/>
+  <path d="M145 152 L128 170 L145 164 L162 172 L152 156 Z" fill="#16a34a"/>
+  <!-- Front Right Tomato -->
+  <circle cx="242" cy="250" r="72" fill="url(#tom)"/>
+  <ellipse cx="216" cy="220" rx="15" ry="8" fill="#ffffff" opacity="0.35" transform="rotate(-30 216 220)"/>
+  <path d="M242 178 L226 196 L242 190 L258 198 L248 182 Z" fill="#16a34a"/>
+</svg>

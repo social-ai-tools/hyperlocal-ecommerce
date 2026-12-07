@@ -20,9 +20,11 @@ backend/storage/*.key
 backend/public/hot
 backend/public/storage
 
-# OS & Logs
+# OS, Logs & Local Academic Report Files (keep report docs local, code-only on GitHub)
 .DS_Store
 *.log
 preview.html
 *.pdf
 *.docx
+PROJECT_MASTER_DOCUMENT.md
+Hyperlocal_Ecommerce_Extended_Abstract.md

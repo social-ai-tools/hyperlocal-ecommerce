@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eef2f6"/></radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg)"/>
+  <ellipse cx="200" cy="316" rx="140" ry="26" fill="#334155"/>
+  <ellipse cx="200" cy="306" rx="134" ry="22" fill="#475569"/>
+  <!-- Paneer Cubes -->
+  <rect x="116" y="208" width="74" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="198" y="218" width="76" height="72" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="156" y="142" width="74" height="70" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M250 182 Q276 154 294 176 Q272 200 250 182 Z" fill="#16a34a"/>
+</svg>

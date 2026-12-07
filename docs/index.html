@@ -3,84 +3,322 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NearCart — Hyperlocal E-Commerce Platform (Live Demo)</title>
+  <title>NearCart — Hyperlocal Quick-Commerce Platform</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f6f8fa;
       --surface: #ffffff;
       --surface-alt: #f1f5f9;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
-      --primary: #0f766e;
-      --primary-hover: #0d5e57;
+      --primary: #0c831f;
+      --primary-dark: #075e15;
+      --accent: #0f766e;
       --danger: #dc2626;
       --warning: #d97706;
-      --success: #16a34a;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 18px; }
+
+    /* Frosted Glass Sticky Header */
     header {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
     .nav-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 14px;
+      padding: 12px 18px;
     }
+    .brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
       color: var(--primary);
       cursor: pointer;
     }
+    .brand-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0c831f, #10b981);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .header-search {
+      flex: 1 1 240px;
+      max-width: 380px;
+      position: relative;
+    }
+    .header-search input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .header-search input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(12, 131, 31, 0.12);
+    }
+    .search-ico { position: absolute; left: 12px; top: 10px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 13px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0c831f, #15803d);
+      border-color: #0c831f;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(12, 131, 31, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #096918, #0c831f); }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #fff;
+    }
+    .btn-glass:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
     .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+
+    /* Cards & Glassmorphism */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 18px;
+      box-shadow: var(--shadow-sm);
     }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 28px;
+      color: #ffffff;
+      background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.42), transparent 45%),
+                  linear-gradient(125deg, #052e2b 0%, #0f5132 52%, #0c831f 100%);
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 20px; }
+    }
+    .hero-glass {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .hero-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero-img-wrap img {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.25));
+    }
+    .pin-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      cursor: pointer;
+    }
+    .pin-chip:hover, .pin-chip.active {
+      background: #ffffff;
+      color: #064e3b;
+    }
+
+    /* Product Cards (Blinkit/Zepto Style) */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
+    .prod-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .prod-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+    .prod-img-box {
+      position: relative;
+      background: #f4f7f6;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .prod-img-box img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+    .prod-card:hover .prod-img-box img { transform: scale(1.05); }
+    .eta-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #0f172a;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .stock-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    .stepper button {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 7px 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stepper span { padding: 0 6px; font-size: 0.85rem; }
+
+    /* Category Pills */
+    .cat-strip { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cat-pill {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cat-pill.active {
+      background: #ecfdf5;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Store Cards */
+    .store-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .store-card.flash {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(12, 131, 31, 0.16);
+    }
+
     .input, .select {
       width: 100%;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
       color: var(--text);
       font-size: 0.9rem;
@@ -91,34 +329,52 @@
       gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
     .badge-success { background: #dcfce7; color: #166534; }
     .badge-warning { background: #fef3c7; color: #92400e; }
     .badge-danger  { background: #fee2e2; color: #991b1b; }
     .badge-info    { background: #e0f2fe; color: #075985; }
     .badge-muted   { background: #e2e8f0; color: #334155; }
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px; }
     .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.875rem; border: 1px solid transparent; }
+    .alert { padding: 11px 15px; border-radius: 10px; font-size: 0.875rem; border: 1px solid transparent; }
     .alert-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
     .alert-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
     .alert-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
     .alert-info { background: #f0f9ff; border-color: #bae6fd; color: #075985; }
-    .hero {
-      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 22px;
-    }
-    main { padding: 22px 16px 56px; display: grid; gap: 18px; }
+    main { padding: 22px 18px 44px; display: grid; gap: 22px; }
     .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 36px 18px;
+      margin-top: 20px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 24px;
+    }
+    footer h4 { color: #ffffff; margin: 0 0 10px; font-size: 0.95rem; }
+    footer button.flink {
+      display: block;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    footer button.flink:hover { color: #ffffff; }
   </style>
 </head>
 <body>
@@ -126,48 +382,58 @@
     <div class="container nav-inner" id="navbar"></div>
   </header>
   <main class="container" id="app"></main>
+  <footer>
+    <div class="container">
+      <div class="footer-grid" id="footer"></div>
+      <div style="border-top:1px solid #1e293b;margin-top:24px;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:0.8rem;color:#64748b;">
+        <span>&copy; 2026 NearCart &mdash; Hyperlocal E-Commerce Platform with Nearby Store Delivery</span>
+        <span>Built with React + Laravel REST API + MySQL + AWS Cloud &amp; Cyber Security</span>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const MAX_RADIUS_KM = 15;
-    const STORAGE_KEY = 'hyperlocal_live_demo_v1';
+    const STORAGE_KEY = 'hyperlocal_nearcart_v2';
     const PIN_COORDS = {
       '302001': { label: 'MI Road, Jaipur', lat: 26.9124, lng: 75.7873 },
       '302017': { label: 'Malviya Nagar, Jaipur', lat: 26.8549, lng: 75.8243 },
       '302019': { label: 'Vaishali Nagar, Jaipur', lat: 26.9116, lng: 75.7445 },
+      '302022': { label: 'Sitapura Industrial Area', lat: 26.7620, lng: 75.8590 },
       '110001': { label: 'Connaught Place, New Delhi', lat: 28.6315, lng: 77.2167 },
     };
 
     const INITIAL_DB = {
       users: [
-        { id: 1, name: 'Platform Admin', email: 'admin@hyperlocal.test', phone: '9876500001', role: 'admin', password: 'Admin@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-10' },
-        { id: 2, name: 'Ramesh Sharma (Owner)', email: 'owner1@hyperlocal.test', phone: '9876500002', role: 'store_owner', password: 'Owner@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-10' },
-        { id: 3, name: 'Aarav Verma', email: 'customer@hyperlocal.test', phone: '9876500003', role: 'customer', password: 'Customer@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-12' },
+        { id: 1, name: 'Platform Admin', email: 'admin@hyperlocal.test', phone: '9876500001', role: 'admin', password: 'Admin@1234', failed_attempts: 0, locked_until: null },
+        { id: 2, name: 'Ramesh Sharma (Owner)', email: 'owner1@hyperlocal.test', phone: '9876500002', role: 'store_owner', password: 'Owner@1234', failed_attempts: 0, locked_until: null },
+        { id: 3, name: 'Aarav Verma', email: 'customer@hyperlocal.test', phone: '9876500003', role: 'customer', password: 'Customer@1234', failed_attempts: 0, locked_until: null },
       ],
       addresses: [
-        { id: 1, user_id: 3, label: 'Home (MI Road)', street: '42 Panch Batti, MI Road', city: 'Jaipur', pincode: '302001', latitude: 26.9124, longitude: 75.7873, is_default: true },
-        { id: 2, user_id: 3, label: 'Office (Malviya Nagar)', street: '18 Gaurav Tower Road', city: 'Jaipur', pincode: '302017', latitude: 26.8549, longitude: 75.8243, is_default: false },
+        { id: 1, user_id: 3, label: 'Home (MI Road)', street: '42 Panch Batti, MI Road', city: 'Jaipur', pincode: '302001', latitude: 26.9124, longitude: 75.7873 },
+        { id: 2, user_id: 3, label: 'Office (Malviya Nagar)', street: '18 Gaurav Tower Road', city: 'Jaipur', pincode: '302017', latitude: 26.8549, longitude: 75.8243 },
       ],
       categories: [
-        { id: 1, name: 'Groceries & Staples', description: 'Rice, flour, pulses, and cooking oils', is_active: true },
-        { id: 2, name: 'Dairy & Bakery', description: 'Fresh milk, paneer, bread, and butter', is_active: true },
-        { id: 3, name: 'Fresh Produce', description: 'Daily vegetables and seasonal fruits', is_active: true },
-        { id: 4, name: 'Household Care', description: 'Dishwash, detergent, and cleaning supplies', is_active: true },
+        { id: 1, name: 'Groceries & Staples', icon: '&#127834;', is_active: true },
+        { id: 2, name: 'Dairy & Bakery', icon: '&#129371;', is_active: true },
+        { id: 3, name: 'Fresh Produce', icon: '&#127813;', is_active: true },
+        { id: 4, name: 'Household Care', icon: '&#129532;', is_active: true },
       ],
       products: [
-        { id: 1, category_id: 1, name: 'Basmati Rice Premium', unit: '5 kg', price: 420, description: 'Aged long-grain aromatic basmati rice', is_active: true },
-        { id: 2, category_id: 1, name: 'Whole Wheat Chakki Atta', unit: '5 kg', price: 245, description: 'Stone-ground fresh whole wheat flour', is_active: true },
-        { id: 3, category_id: 2, name: 'Fresh Toned Milk', unit: '1 L', price: 56, description: 'Pasteurized daily milk pouch', is_active: true },
-        { id: 4, category_id: 2, name: 'Multigrain Sandwich Bread', unit: '400 g', price: 48, description: 'Soft freshly baked multigrain loaf', is_active: true },
-        { id: 5, category_id: 3, name: 'Farm Fresh Tomatoes', unit: '1 kg', price: 38, description: 'Ripe local farm tomatoes', is_active: true },
-        { id: 6, category_id: 4, name: 'Liquid Dishwash Gel', unit: '750 ml', price: 155, description: 'Concentrated lemon dishwash gel', is_active: true },
-        { id: 7, category_id: 1, name: 'Cold Pressed Mustard Oil', unit: '1 L', price: 185, description: 'Pure kachi ghani mustard oil', is_active: true },
-        { id: 8, category_id: 2, name: 'Fresh Malai Paneer', unit: '200 g', price: 92, description: 'Soft cottage cheese pack', is_active: true },
+        { id: 1, category_id: 1, name: 'Basmati Rice Premium', unit: '5 kg', price: 420, mrp: 495, image: './assets/basmati-rice.svg', description: 'Aged long-grain aromatic basmati rice', is_active: true },
+        { id: 2, category_id: 1, name: 'Whole Wheat Chakki Atta', unit: '5 kg', price: 245, mrp: 280, image: './assets/wheat-atta.svg', description: 'Stone-ground fresh whole wheat flour', is_active: true },
+        { id: 3, category_id: 2, name: 'Fresh Toned Milk', unit: '1 L', price: 56, mrp: 60, image: './assets/toned-milk.svg', description: 'Pasteurized daily farm milk', is_active: true },
+        { id: 4, category_id: 2, name: 'Multigrain Sandwich Bread', unit: '400 g', price: 48, mrp: 55, image: './assets/multigrain-bread.svg', description: 'Soft freshly baked seeded loaf', is_active: true },
+        { id: 5, category_id: 3, name: 'Farm Fresh Tomatoes', unit: '1 kg', price: 38, mrp: 50, image: './assets/fresh-tomatoes.svg', description: 'Handpicked ripe red tomatoes', is_active: true },
+        { id: 6, category_id: 4, name: 'Liquid Dishwash Gel', unit: '750 ml', price: 155, mrp: 190, image: './assets/dishwash-gel.svg', description: 'Lemon-concentrated grease fighter', is_active: true },
+        { id: 7, category_id: 1, name: 'Cold Pressed Mustard Oil', unit: '1 L', price: 185, mrp: 215, image: './assets/mustard-oil.svg', description: 'Pure kachi ghani mustard oil', is_active: true },
+        { id: 8, category_id: 2, name: 'Fresh Malai Paneer', unit: '200 g', price: 92, mrp: 110, image: './assets/malai-paneer.svg', description: 'Soft creamy cottage cheese cubes', is_active: true },
       ],
       stores: [
         { id: 1, owner_id: 2, name: 'FreshMart Local (C-Scheme)', phone: '9829011101', address: '14 Ahinsa Circle, C-Scheme', city: 'Jaipur', pincode: '302001', latitude: 26.9089, longitude: 75.8005, is_open: true },
         { id: 2, owner_id: 2, name: 'GreenBasket Express (Vaishali)', phone: '9829011102', address: '88 Amrapali Marg, Vaishali Nagar', city: 'Jaipur', pincode: '302019', latitude: 26.9116, longitude: 75.7445, is_open: true },
         { id: 3, owner_id: 1, name: 'CityCorner Kirana (Malviya Nagar)', phone: '9829011104', address: 'Sector 4, Malviya Nagar', city: 'Jaipur', pincode: '302017', latitude: 26.8580, longitude: 75.8180, is_open: true },
-        { id: 4, owner_id: 1, name: 'Highway Mega Mart (Outskirts >15 km)', phone: '9829011103', address: 'Sitapura Industrial Area', city: 'Jaipur', pincode: '302022', latitude: 26.7620, longitude: 75.8590, is_open: true },
+        { id: 4, owner_id: 1, name: 'Highway Mega Mart (Outskirts)', phone: '9829011103', address: 'Sitapura Industrial Area', city: 'Jaipur', pincode: '302022', latitude: 26.7620, longitude: 75.8590, is_open: true },
       ],
       store_products: [
         { id: 1, store_id: 1, product_id: 1, stock: 24, low_stock_threshold: 5, is_available: true },
@@ -190,6 +456,8 @@
         { id: 18, store_id: 3, product_id: 3, stock: 20, low_stock_threshold: 5, is_available: true },
         { id: 19, store_id: 3, product_id: 5, stock: 14, low_stock_threshold: 5, is_available: true },
         { id: 20, store_id: 3, product_id: 8, stock: 8, low_stock_threshold: 5, is_available: true },
+        { id: 21, store_id: 4, product_id: 1, stock: 40, low_stock_threshold: 5, is_available: true },
+        { id: 22, store_id: 4, product_id: 3, stock: 40, low_stock_threshold: 5, is_available: true },
       ],
       carts: {},
       orders: [
@@ -214,7 +482,7 @@
         },
       ],
       audit_logs: [
-        { id: 1, user_email: 'admin@hyperlocal.test', action: 'system_boot', details: 'Seeded 12-table relational model (React + Laravel spec)', ip_address: '127.0.0.1', created_at: '2026-12-06T09:00:00Z' },
+        { id: 1, user_email: 'admin@hyperlocal.test', action: 'system_boot', details: 'Initialized 12 relational models (React + Laravel API)', ip_address: '127.0.0.1', created_at: '2026-12-06T09:00:00Z' },
         { id: 2, user_email: 'customer@hyperlocal.test', action: 'order_created', details: 'Order HL-DEMO101 assigned to FreshMart Local (1.37 km)', ip_address: '127.0.0.1', created_at: '2026-12-06T10:15:00Z' },
       ],
     };
@@ -262,6 +530,8 @@
       onlyInStock: false,
       notice: '',
       error: '',
+      gpsLoading: false,
+      flashStores: false,
       selectedProductId: null,
       selectedOrderId: null,
       selectedAddressId: 1,
@@ -306,6 +576,7 @@
     function go(route, extra = {}) {
       Object.assign(state, { route, notice: '', error: '', ...extra });
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function esc(s) {
@@ -317,25 +588,63 @@
       const user = currentUser(db);
       const cart = user ? getCart(db, user.id) : { items: [], subtotal: 0 };
       const cartCount = cart.items.reduce((s, i) => s + i.quantity, 0);
+      const qtyMap = Object.fromEntries(cart.items.map((i) => [i.product_id, i.quantity]));
 
-      // Navbar
+      // Sticky Glass Header
       document.getElementById('navbar').innerHTML = `
-        <div class="brand" onclick="go('home')">
-          <span>&#128722; NearCart</span>
-          <span class="badge badge-info">${esc(state.location.label)} (15 km)</span>
-          <span class="badge badge-muted">Live Interactive Demo</span>
+        <div class="brand-group">
+          <div class="brand" onclick="go('home')">
+            <span class="brand-dot">&#9889;</span>
+            <span>NearCart</span>
+          </div>
+          <button type="button" class="loc-pill" onclick="go('stores')">
+            <span>&#128205; Delivery in ~14 mins &middot; ${esc(state.location.label)} (${esc(state.location.pincode)})</span>
+          </button>
+        </div>
+        <div class="header-search">
+          <span class="search-ico">&#128269;</span>
+          <input placeholder="Search basmati rice, milk, atta, tomatoes..." value="${esc(state.q)}" oninput="setSearch(this.value)" />
         </div>
         <div class="row-flex">
-          <button class="btn" onclick="go('home')">Catalog</button>
           <button class="btn" onclick="go('stores')">Nearby Stores</button>
-          ${(!user || user.role === 'customer') ? `<button class="btn" onclick="go('cart')">Cart (${cartCount})</button>` : ''}
           ${user?.role === 'customer' ? `<button class="btn" onclick="go('orders')">My Orders</button>` : ''}
           ${user?.role === 'store_owner' ? `<button class="btn btn-primary" onclick="go('manage')">Store Panel</button>` : ''}
           ${user?.role === 'admin' ? `<button class="btn btn-primary" onclick="go('manage')">Admin Console</button>` : ''}
+          ${(!user || user.role === 'customer') ? `
+            <button class="btn btn-primary" onclick="userOrLoginCart()">
+              &#128722; ${cartCount > 0 ? `${cartCount} item(s) &middot; &#8377;${cart.subtotal}` : 'Cart (0)'}
+            </button>
+          ` : ''}
           ${user ? `
             <button class="btn" onclick="go('profile')">${esc(user.name.split(' ')[0])}</button>
             <button class="btn" onclick="doLogout()">Logout</button>
-          ` : `<button class="btn btn-primary" onclick="go('login')">Login</button>`}
+          ` : `<button class="btn" onclick="go('login')">Login</button>`}
+        </div>
+      `;
+
+      // Footer
+      document.getElementById('footer').innerHTML = `
+        <div>
+          <h4>NearCart Hyperlocal</h4>
+          <p style="margin:0;font-size:0.84rem;color:#94a3b8;">
+            Connecting customers to open neighborhood stores within 15 km using Haversine spatial matching and real-time stock checks.
+          </p>
+        </div>
+        <div>
+          <h4>Storefront</h4>
+          <button class="flink" onclick="go('home')">Product Catalog</button>
+          <button class="flink" onclick="go('stores')">Nearby Open Stores</button>
+          <button class="flink" onclick="userOrLoginCart()">Shopping Cart &amp; Checkout</button>
+          <button class="flink" onclick="go('login')">Customer / Store / Admin Login</button>
+        </div>
+        <div>
+          <h4>Security &amp; Cloud Stack</h4>
+          <div style="font-size:0.83rem;color:#94a3b8;display:grid;gap:4px;">
+            <span>&bull; React + Laravel REST API + MySQL</span>
+            <span>&bull; Bcrypt + 5-Attempt 15-Min Lockout</span>
+            <span>&bull; Sanctum RBAC + Audit Logs</span>
+            <span>&bull; AWS EC2 HTTPS + S3 + CloudWatch</span>
+          </div>
         </div>
       `;
 
@@ -356,7 +665,7 @@
         const prods = db.products
           .filter((p) => p.is_active)
           .filter((p) => !state.categoryId || String(p.category_id) === String(state.categoryId))
-          .filter((p) => !state.q || p.name.toLowerCase().includes(state.q.toLowerCase()))
+          .filter((p) => !state.q || p.name.toLowerCase().includes(state.q.toLowerCase()) || p.description.toLowerCase().includes(state.q.toLowerCase()))
           .map((p) => {
             const cat = db.categories.find((c) => c.id === p.category_id);
             const cnt = db.store_products.filter((sp) => sp.product_id === p.id && sp.is_available && sp.stock > 0 && openIds.has(sp.store_id)).length;
@@ -367,63 +676,114 @@
         app.innerHTML = `
           ${alerts}
           <section class="hero">
-            <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">Haversine Nearest-Store Delivery (&le; 15 km)</span>
-            <h1 style="margin:8px 0 4px;">Order Daily Essentials From Nearby Open Stores</h1>
-            <p style="margin:0 0 14px;opacity:0.92;">Enter PIN (try 302001, 302017, or 302019) or detect location to match with local stores holding stock.</p>
-            <div class="row-flex">
-              <input id="pin-input" class="input" style="max-width:200px;" value="${esc(state.location.pincode)}" placeholder="PIN Code" />
-              <button class="btn" onclick="applyPin()">Find Nearby Stores</button>
-              <button class="btn" onclick="detectGps()">Use Browser GPS</button>
-              <span style="font-size:0.86rem;"><strong>${nearbyOpen.length}</strong> open store(s) within 15 km</span>
-            </div>
-          </section>
+            <div>
+              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">&#9889; 12&ndash;18 Min Hyperlocal Delivery &middot; 15 km Radius</span>
+              <h1 style="margin:10px 0 6px;font-size:2rem;line-height:1.18;">Groceries &amp; Daily Essentials From Stores Next Door</h1>
+              <p style="margin:0;opacity:0.92;font-size:0.96rem;">
+                Skip out-of-city warehouse delays. Pick a PIN or share GPS to match with open nearby stores that have your entire basket in stock.
+              </p>
 
-          <section>
-            <div class="between" style="margin-bottom:10px;">
-              <h2 style="margin:0;font-size:1.1rem;">Open Stores Nearest to You</h2>
-              <button class="btn" onclick="go('stores')">Compare All Stores &rarr;</button>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
-              ${nearbyOpen.map((s) => `
-                <div class="card" style="padding:14px;">
-                  <div class="between"><strong>${esc(s.name)}</strong><span class="badge badge-success">${s.distance_km} km</span></div>
-                  <div style="font-size:0.83rem;color:var(--muted);margin-top:4px;">${esc(s.address)} (${esc(s.pincode)})</div>
+              <div class="hero-glass">
+                <div class="row-flex">
+                  <input id="pin-input" class="input" style="max-width:190px;font-weight:700;" value="${esc(state.location.pincode)}" placeholder="Enter 6-digit PIN" />
+                  <button type="button" class="btn btn-primary" onclick="applyPin()">Find Nearby Stores</button>
+                  <button type="button" class="btn btn-glass" onclick="detectGps()">
+                    ${state.gpsLoading ? 'Detecting GPS...' : '&#128205; Use Browser GPS'}
+                  </button>
                 </div>
-              `).join('')}
+                <div class="row-flex" style="gap:6px;">
+                  <span style="font-size:0.78rem;opacity:0.88;">Quick PINs:</span>
+                  ${['302001', '302017', '302019', '302022'].map((p) => `
+                    <button type="button" class="pin-chip ${state.location.pincode === p ? 'active' : ''}" onclick="quickPin('${p}')">
+                      ${p} &middot; ${esc(PIN_COORDS[p].label.split(',')[0])}
+                    </button>
+                  `).join('')}
+                </div>
+                <div style="font-size:0.82rem;opacity:0.95;">
+                  Active coordinates: <code>${state.location.lat}, ${state.location.lng}</code> &bull; <strong>${nearbyOpen.length}</strong> open store(s) matched within 15 km
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-img-wrap">
+              <img src="./assets/hero-grocery.svg" alt="Fresh groceries delivered locally by NearCart" />
             </div>
           </section>
 
+          <section id="nearby-stores-section">
+            <div class="between" style="margin-bottom:10px;">
+              <h2 style="margin:0;font-size:1.15rem;">Open Stores Within 15 km (${nearbyOpen.length})</h2>
+              <button class="btn" onclick="go('stores')">View Full Distance Table &rarr;</button>
+            </div>
+            ${nearbyOpen.length === 0 ? `<div class="alert alert-warning">No open stores within 15 km of PIN ${esc(state.location.pincode)}. Try 302001 or 302017.</div>` : `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
+                ${nearbyOpen.map((s) => `
+                  <div class="store-card ${state.flashStores ? 'flash' : ''}">
+                    <div class="between">
+                      <strong>${esc(s.name)}</strong>
+                      <span class="badge badge-success">${s.distance_km} km</span>
+                    </div>
+                    <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">${esc(s.address)} (${esc(s.pincode)})</div>
+                    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">
+                      <span style="color:var(--primary);font-weight:700;">&#9679; Open &middot; ~${Math.max(10, Math.round(s.distance_km * 4 + 8))} mins</span>
+                      <button class="btn" style="padding:4px 10px;font-size:0.76rem;" onclick="go('stores')">Inspect</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
           <section>
-            <div class="between" style="margin-bottom:12px;">
-              <div class="row-flex">
-                <button class="btn ${!state.categoryId ? 'btn-primary' : ''}" onclick="setCat('')">All</button>
-                ${db.categories.map((c) => `<button class="btn ${String(state.categoryId) === String(c.id) ? 'btn-primary' : ''}" onclick="setCat('${c.id}')">${esc(c.name)}</button>`).join('')}
+            <div class="between" style="margin-bottom:14px;">
+              <div class="cat-strip">
+                <button class="cat-pill ${!state.categoryId ? 'active' : ''}" onclick="setCat('')">&#128717; All Products</button>
+                ${db.categories.map((c) => `
+                  <button class="cat-pill ${String(state.categoryId) === String(c.id) ? 'active' : ''}" onclick="setCat('${c.id}')">
+                    <span>${c.icon}</span> ${esc(c.name)}
+                  </button>
+                `).join('')}
               </div>
-              <div class="row-flex">
-                <input class="input" style="width:210px;" placeholder="Search products..." value="${esc(state.q)}" oninput="setSearch(this.value)" />
-                <label style="font-size:0.85rem;display:flex;gap:6px;align-items:center;">
-                  <input type="checkbox" ${state.onlyInStock ? 'checked' : ''} onchange="toggleInStock(this.checked)" /> In Stock Nearby
-                </label>
-              </div>
+              <label style="font-size:0.85rem;display:flex;gap:6px;align-items:center;font-weight:600;">
+                <input type="checkbox" ${state.onlyInStock ? 'checked' : ''} onchange="toggleInStock(this.checked)" /> In Stock Nearby Only
+              </label>
             </div>
 
             <div class="grid-cards">
-              ${prods.map((p) => `
-                <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-                  <div>
-                    <div class="between" style="margin-bottom:6px;">
-                      <span class="badge badge-muted">${esc(p.cat?.name)}</span>
-                      <span class="badge ${p.cnt > 0 ? 'badge-success' : 'badge-danger'}">${p.cnt > 0 ? `${p.cnt} store(s) nearby` : 'Out nearby'}</span>
+              ${prods.map((p) => {
+                const inCartQty = qtyMap[p.id] || 0;
+                return `
+                  <div class="prod-card">
+                    <div>
+                      <div class="prod-img-box" onclick="go('product',{selectedProductId:${p.id}})">
+                        <span class="eta-tag">&#9889; 14 MINS</span>
+                        <span class="stock-tag ${p.cnt > 0 ? 'badge-success' : 'badge-danger'}">${p.cnt > 0 ? `${p.cnt} stores` : 'Out nearby'}</span>
+                        <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+                      </div>
+                      <div style="margin-top:10px;">
+                        <span style="font-size:0.74rem;color:var(--muted);font-weight:600;">${esc(p.cat?.name)} &middot; ${esc(p.unit)}</span>
+                        <h3 style="margin:3px 0;font-size:0.98rem;cursor:pointer;" onclick="go('product',{selectedProductId:${p.id}})">${esc(p.name)}</h3>
+                        <p style="margin:0;font-size:0.8rem;color:var(--muted);">${esc(p.description)}</p>
+                      </div>
                     </div>
-                    <h3 style="margin:4px 0;font-size:1rem;cursor:pointer;color:var(--primary);" onclick="go('product',{selectedProductId:${p.id}})">${esc(p.name)}</h3>
-                    <p style="margin:0;font-size:0.84rem;color:var(--muted);">${esc(p.unit)} &middot; ${esc(p.description)}</p>
+                    <div class="between" style="padding-top:8px;border-top:1px solid var(--border);">
+                      <div>
+                        <strong style="font-size:1.05rem;">&#8377;${p.price}</strong>
+                        <span style="font-size:0.78rem;color:#94a3b8;text-decoration:line-through;margin-left:4px;">&#8377;${p.mrp}</span>
+                      </div>
+                      ${inCartQty > 0 ? `
+                        <div class="stepper">
+                          <button onclick="chgQty(${p.id}, ${inCartQty - 1})">-</button>
+                          <span>${inCartQty}</span>
+                          <button onclick="chgQty(${p.id}, ${inCartQty + 1})">+</button>
+                        </div>
+                      ` : `
+                        <button class="btn btn-primary" style="padding:7px 16px;" ${p.cnt === 0 ? 'disabled' : ''} onclick="addCart(${p.id})">ADD</button>
+                      `}
+                    </div>
                   </div>
-                  <div class="between" style="padding-top:10px;border-top:1px solid var(--border);">
-                    <strong style="font-size:1.05rem;">INR ${p.price}</strong>
-                    <button class="btn btn-primary" ${p.cnt === 0 ? 'disabled' : ''} onclick="addCart(${p.id})">Add to Cart</button>
-                  </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </section>
         `;
@@ -434,7 +794,13 @@
         }).sort((a, b) => a.d - b.d);
         app.innerHTML = `
           ${alerts}
-          <h1 style="margin:0;">Registered Stores &amp; Haversine Distance (15 km Window)</h1>
+          <div class="between">
+            <div>
+              <h1 style="margin:0;">Registered Stores &amp; Haversine Distance (15 km Window)</h1>
+              <p style="margin:4px 0 0;color:var(--muted);">Measured from <strong>${esc(state.location.label)}</strong> (<code>${state.location.lat}, ${state.location.lng}</code>)</p>
+            </div>
+            <button class="btn" onclick="go('home')">&larr; Back to Catalog</button>
+          </div>
           <div class="card table-wrap">
             <table>
               <thead><tr><th>Store</th><th>Address</th><th>Coordinates</th><th>Haversine Distance</th><th>Status</th></tr></thead>
@@ -461,16 +827,21 @@
         app.innerHTML = `
           ${alerts}
           <button class="btn" style="width:fit-content;" onclick="go('home')">&larr; Back to Catalog</button>
-          <div class="card">
-            <h1 style="margin:0 0 6px;">${esc(p.name)}</h1>
-            <p style="margin:0 0 12px;color:var(--muted);">${esc(p.unit)} &middot; ${esc(p.description)}</p>
-            <div class="row-flex">
-              <strong style="font-size:1.3rem;">INR ${p.price}</strong>
-              <button class="btn btn-primary" onclick="addCart(${p.id})">Add to Cart</button>
+          <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:center;">
+            <div class="prod-img-box" style="max-width:280px;"><img src="${esc(p.image)}" alt="${esc(p.name)}" /></div>
+            <div>
+              <span class="badge badge-muted">${esc(p.unit)}</span>
+              <h1 style="margin:8px 0 6px;">${esc(p.name)}</h1>
+              <p style="margin:0 0 14px;color:var(--muted);">${esc(p.description)}</p>
+              <div class="row-flex">
+                <strong style="font-size:1.45rem;">&#8377;${p.price}</strong>
+                <span style="color:#94a3b8;text-decoration:line-through;">&#8377;${p.mrp}</span>
+                <button class="btn btn-primary" onclick="addCart(${p.id})">Add to Cart</button>
+              </div>
             </div>
           </div>
           <div class="card table-wrap">
-            <h2 style="margin-top:0;font-size:1.05rem;">Stock Across Stores</h2>
+            <h2 style="margin-top:0;font-size:1.05rem;">Live Stock Across Nearby Stores</h2>
             <table>
               <thead><tr><th>Store</th><th>Distance</th><th>Status</th><th>Stock</th></tr></thead>
               <tbody>
@@ -491,7 +862,7 @@
           <div style="max-width:460px;margin:16px auto;width:100%;">
             <div class="card" style="display:grid;gap:12px;">
               <h1 style="margin:0;font-size:1.35rem;">Sign In (RBAC &amp; Lockout Protection)</h1>
-              <p style="margin:0;font-size:0.84rem;color:var(--muted);">5 consecutive failed logins trigger a 15-minute lockout logged in <code>audit_logs</code>.</p>
+              <p style="margin:0;font-size:0.84rem;color:var(--muted);">5 consecutive failed logins trigger a 15-minute lockout recorded in <code>audit_logs</code>.</p>
               ${alerts}
               <form onsubmit="doLogin(event)" style="display:grid;gap:10px;">
                 <input id="login-email" class="input" type="email" required value="customer@hyperlocal.test" placeholder="Email" />
@@ -521,21 +892,26 @@
                 <tbody>
                   ${cart.items.map((i) => `
                     <tr>
-                      <td><strong>${esc(i.product.name)}</strong></td>
-                      <td>INR ${i.product.price}</td>
+                      <td>
+                        <div class="row-flex">
+                          <img src="${esc(i.product.image)}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:contain;background:#f4f7f6;" />
+                          <strong>${esc(i.product.name)}</strong>
+                        </div>
+                      </td>
+                      <td>&#8377;${i.product.price}</td>
                       <td>
                         <button class="btn" onclick="chgQty(${i.product_id}, ${i.quantity - 1})">-</button>
                         <strong style="margin:0 6px;">${i.quantity}</strong>
                         <button class="btn" onclick="chgQty(${i.product_id}, ${i.quantity + 1})">+</button>
                       </td>
-                      <td><strong>INR ${i.quantity * i.product.price}</strong></td>
+                      <td><strong>&#8377;${i.quantity * i.product.price}</strong></td>
                       <td><button class="btn btn-danger" onclick="remCart(${i.product_id})">Remove</button></td>
                     </tr>
                   `).join('')}
                 </tbody>
               </table>
               <div class="between" style="margin-top:14px;">
-                <strong>Subtotal: INR ${cart.subtotal} + Delivery INR 20 = INR ${cart.subtotal + 20}</strong>
+                <strong>Subtotal: &#8377;${cart.subtotal} + Delivery &#8377;20 = &#8377;${cart.subtotal + 20}</strong>
                 <button class="btn btn-primary" onclick="go('checkout')">Proceed to Checkout</button>
               </div>
             </div>
@@ -552,7 +928,7 @@
           <div class="card" style="display:grid;gap:10px;">
             <h2 style="margin:0;font-size:1.05rem;">1. Select Delivery Address</h2>
             ${addrs.map((a) => `
-              <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+              <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;">
                 <input type="radio" name="addr" ${state.selectedAddressId === a.id ? 'checked' : ''} onchange="selAddr(${a.id})" />
                 <div><strong>${esc(a.label)}</strong> &middot; ${esc(a.street)}, ${esc(a.city)} (${esc(a.pincode)}) <div style="font-size:0.78rem;color:var(--muted);">${a.latitude}, ${a.longitude}</div></div>
               </label>
@@ -569,16 +945,16 @@
 
           <div class="card" style="display:grid;gap:10px;">
             <h2 style="margin:0;font-size:1.05rem;">3. Payment Method</h2>
-            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;">
+            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;">
               <input type="radio" name="pay" ${state.paymentMethod === 'cod' ? 'checked' : ''} onchange="state.paymentMethod='cod'" />
               <div><strong>Cash on Delivery (COD)</strong></div>
             </label>
-            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;">
+            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;">
               <input type="radio" name="pay" ${state.paymentMethod === 'online_simulated' ? 'checked' : ''} onchange="state.paymentMethod='online_simulated'" />
               <div><strong>Online Payment (Academic Simulation Mode)</strong><div style="font-size:0.8rem;color:var(--muted);">Generates simulated receipt ID without charging real money.</div></div>
             </label>
             <div class="between">
-              <strong>Total Payable: INR ${cart.subtotal + 20}</strong>
+              <strong>Total Payable: &#8377;${cart.subtotal + 20}</strong>
               <button class="btn btn-primary" ${match.eligible ? '' : 'disabled'} onclick="placeOrder()">Confirm &amp; Place Order</button>
             </div>
           </div>
@@ -599,7 +975,7 @@
                       <td><strong>${esc(o.order_number)}</strong></td>
                       <td>${esc(st?.name)}</td>
                       <td>${o.distance_km} km</td>
-                      <td>INR ${o.total_amount}</td>
+                      <td>&#8377;${o.total_amount}</td>
                       <td><span class="badge badge-info">${esc(o.payment?.method)} (${esc(o.payment?.status)})</span></td>
                       <td><span class="badge ${o.status === 'delivered' ? 'badge-success' : o.status === 'canceled' ? 'badge-danger' : 'badge-warning'}">${esc(o.status)}</span></td>
                       <td><button class="btn" onclick="go('order_detail',{selectedOrderId:${o.id}})">Track / Receipt</button></td>
@@ -643,7 +1019,7 @@
               <p>Method: <strong>${esc(o.payment?.method)}</strong></p>
               <p>Status: <span class="badge ${o.payment?.status === 'paid' ? 'badge-success' : 'badge-warning'}">${esc(o.payment?.status)}</span></p>
               ${o.payment?.transaction_ref ? `<p>Ref: <code>${esc(o.payment.transaction_ref)}</code></p>` : ''}
-              <p>Total: <strong>INR ${o.total_amount}</strong></p>
+              <p>Total: <strong>&#8377;${o.total_amount}</strong></p>
             </div>
           </div>
         `;
@@ -679,7 +1055,7 @@
               <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Customers</div><strong style="font-size:1.4rem;">${db.users.filter((u) => u.role === 'customer').length}</strong></div>
               <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Open / Total Stores</div><strong style="font-size:1.4rem;">${db.stores.filter((s) => s.is_open).length} / ${db.stores.length}</strong></div>
               <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Orders</div><strong style="font-size:1.4rem;">${scopedOrders.length}</strong></div>
-              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Revenue</div><strong style="font-size:1.4rem;">INR ${revenue}</strong></div>
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Revenue</div><strong style="font-size:1.4rem;">&#8377;${revenue}</strong></div>
               <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Low-Stock Alerts</div><strong style="font-size:1.4rem;color:var(--warning);">${lowCount}</strong></div>
             </div>
             <div class="card">
@@ -754,7 +1130,7 @@
                       <tr>
                         <td><strong>${esc(o.order_number)}</strong></td>
                         <td>${esc(st?.name)} (${o.distance_km} km)</td>
-                        <td>INR ${o.total_amount}</td>
+                        <td>&#8377;${o.total_amount}</td>
                         <td><span class="badge badge-info">${esc(o.status)}</span></td>
                         <td class="row-flex">
                           ${['confirmed', 'packing', 'out_for_delivery', 'delivered'].map((s) => `<button class="btn" onclick="setOrdStatus(${o.id},'${s}')">${s.replaceAll('_', ' ')}</button>`).join('')}
@@ -806,24 +1182,82 @@
       }
     }
 
-    // Global action handlers
+    // Interactive Location & Button Handlers
+    window.quickPin = (pin) => {
+      state.location = { ...PIN_COORDS[pin], pincode: pin };
+      state.notice = `Updated delivery area to ${PIN_COORDS[pin].label} (PIN ${pin}). Distances recalculated!`;
+      state.error = '';
+      state.flashStores = true;
+      render();
+      setTimeout(() => { state.flashStores = false; }, 1200);
+    };
+
     window.applyPin = () => {
       const val = document.getElementById('pin-input').value.trim();
       if (PIN_COORDS[val]) {
-        state.location = { ...PIN_COORDS[val], pincode: val };
-        state.notice = `Location updated to ${PIN_COORDS[val].label} (${val}).`;
-        state.error = '';
-      } else {
-        state.error = 'Try demo PINs 302001, 302017, or 302019.';
+        window.quickPin(val);
+        return;
       }
+      if (/^\d{6}$/.test(val)) {
+        const offset = ((Number(val.slice(-2)) % 10) - 5) * 0.008;
+        state.location = {
+          label: `Area PIN ${val}`,
+          lat: Number((26.9124 + offset).toFixed(4)),
+          lng: Number((75.7873 + offset).toFixed(4)),
+          pincode: val,
+        };
+        state.notice = `Calculated Haversine distances for PIN ${val}.`;
+        state.error = '';
+        state.flashStores = true;
+        render();
+        setTimeout(() => { state.flashStores = false; }, 1200);
+        return;
+      }
+      state.error = 'Please enter a valid 6-digit PIN code (e.g. 302001, 302017, or 302019).';
       render();
     };
+
     window.detectGps = () => {
-      if (!navigator.geolocation) { state.error = 'Geolocation unavailable.'; render(); return; }
+      state.gpsLoading = true;
+      state.error = '';
+      render();
+
+      const applyFallbackGps = (reason) => {
+        state.gpsLoading = false;
+        state.location = { label: 'Jaipur Central (GPS Simulated)', lat: 26.9052, lng: 75.7928, pincode: 'GPS' };
+        state.notice = `${reason} Using coordinates (26.9052, 75.7928) to show nearest stores within 15 km.`;
+        state.flashStores = true;
+        render();
+        setTimeout(() => { state.flashStores = false; }, 1200);
+      };
+
+      if (!navigator.geolocation) {
+        applyFallbackGps('Browser geolocation unavailable.');
+        return;
+      }
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => { state.location = { label: 'Browser GPS', lat: Number(pos.coords.latitude.toFixed(4)), lng: Number(pos.coords.longitude.toFixed(4)), pincode: 'GPS' }; state.notice = 'Detected browser coordinates.'; render(); },
-        () => { state.error = 'Location permission denied. Using PIN lookup.'; render(); }
+        (pos) => {
+          state.gpsLoading = false;
+          state.location = {
+            label: 'Live GPS Coordinates',
+            lat: Number(pos.coords.latitude.toFixed(4)),
+            lng: Number(pos.coords.longitude.toFixed(4)),
+            pincode: 'GPS',
+          };
+          state.notice = `Detected live GPS (${state.location.lat}, ${state.location.lng}).`;
+          state.flashStores = true;
+          render();
+          setTimeout(() => { state.flashStores = false; }, 1200);
+        },
+        () => applyFallbackGps('Browser GPS permission blocked on local HTTP preview.'),
+        { timeout: 3000 }
       );
+    };
+
+    window.userOrLoginCart = () => {
+      if (!state.userId) { go('login', { notice: 'Sign in with 1-click Customer account to view your cart.' }); return; }
+      go('cart');
     };
     window.setCat = (id) => { state.categoryId = id; render(); };
     window.setSearch = (q) => { state.q = q; render(); };
@@ -831,7 +1265,7 @@
     window.addCart = (pid) => {
       const db = loadDb();
       const user = currentUser(db);
-      if (!user) { go('login'); return; }
+      if (!user) { go('login', { notice: 'Sign in with 1-click Customer demo button to add items.' }); return; }
       const list = db.carts[user.id] || [];
       const row = list.find((i) => i.product_id === pid);
       if (row) row.quantity += 1; else list.push({ product_id: pid, quantity: 1 });
@@ -842,9 +1276,12 @@
     };
     window.chgQty = (pid, qty) => {
       const db = loadDb();
-      const list = db.carts[state.userId] || [];
-      const row = list.find((i) => i.product_id === pid);
-      if (row) row.quantity = Math.max(1, qty);
+      if (qty <= 0) {
+        db.carts[state.userId] = (db.carts[state.userId] || []).filter((i) => i.product_id !== pid);
+      } else {
+        const row = (db.carts[state.userId] || []).find((i) => i.product_id === pid);
+        if (row) row.quantity = qty;
+      }
       saveDb(db);
       render();
     };

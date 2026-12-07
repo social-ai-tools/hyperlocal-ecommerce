@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f2f7ec"/></radialGradient>
+    <linearGradient id="bot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#bg)"/>
+  <ellipse cx="200" cy="336" rx="118" ry="17" fill="#cbd5e1" opacity="0.55"/>
+  <!-- Cap -->
+  <rect x="164" y="64" width="52" height="34" rx="8" fill="#15803d"/>
+  <!-- Bottle -->
+  <path d="M150 98 L230 98 L254 148 L254 310 Q254 324 238 324 L142 324 Q126 324 126 310 L126 148 Z" fill="url(#bot)" stroke="#ca8a04" stroke-width="2.5"/>
+  <rect x="136" y="164" width="108" height="114" rx="12" fill="#ffffff"/>
+  <circle cx="190" cy="204" r="24" fill="#fef08a" stroke="#16a34a" stroke-width="3"/>
+  <text x="190" y="246" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#15803d" text-anchor="middle">LEMON GEL</text>
+  <text x="190" y="264" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">750 ML</text>
+  <!-- Fresh Lemon -->
+  <circle cx="288" cy="288" r="38" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+  <circle cx="288" cy="288" r="28" fill="#fef9c3"/>
+</svg>
