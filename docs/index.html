@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NearCart — Hyperlocal E-Commerce Platform (Live Demo)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #0d5e57;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger  { background: #fee2e2; color: #991b1b; }
+    .badge-info    { background: #e0f2fe; color: #075985; }
+    .badge-muted   { background: #e2e8f0; color: #334155; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px; }
+    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.875rem; border: 1px solid transparent; }
+    .alert-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .alert-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .alert-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .alert-info { background: #f0f9ff; border-color: #bae6fd; color: #075985; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 22px;
+    }
+    main { padding: 22px 16px 56px; display: grid; gap: 18px; }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner" id="navbar"></div>
+  </header>
+  <main class="container" id="app"></main>
+
+  <script>
+    const MAX_RADIUS_KM = 15;
+    const STORAGE_KEY = 'hyperlocal_live_demo_v1';
+    const PIN_COORDS = {
+      '302001': { label: 'MI Road, Jaipur', lat: 26.9124, lng: 75.7873 },
+      '302017': { label: 'Malviya Nagar, Jaipur', lat: 26.8549, lng: 75.8243 },
+      '302019': { label: 'Vaishali Nagar, Jaipur', lat: 26.9116, lng: 75.7445 },
+      '110001': { label: 'Connaught Place, New Delhi', lat: 28.6315, lng: 77.2167 },
+    };
+
+    const INITIAL_DB = {
+      users: [
+        { id: 1, name: 'Platform Admin', email: 'admin@hyperlocal.test', phone: '9876500001', role: 'admin', password: 'Admin@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-10' },
+        { id: 2, name: 'Ramesh Sharma (Owner)', email: 'owner1@hyperlocal.test', phone: '9876500002', role: 'store_owner', password: 'Owner@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-10' },
+        { id: 3, name: 'Aarav Verma', email: 'customer@hyperlocal.test', phone: '9876500003', role: 'customer', password: 'Customer@1234', failed_attempts: 0, locked_until: null, created_at: '2026-01-12' },
+      ],
+      addresses: [
+        { id: 1, user_id: 3, label: 'Home (MI Road)', street: '42 Panch Batti, MI Road', city: 'Jaipur', pincode: '302001', latitude: 26.9124, longitude: 75.7873, is_default: true },
+        { id: 2, user_id: 3, label: 'Office (Malviya Nagar)', street: '18 Gaurav Tower Road', city: 'Jaipur', pincode: '302017', latitude: 26.8549, longitude: 75.8243, is_default: false },
+      ],
+      categories: [
+        { id: 1, name: 'Groceries & Staples', description: 'Rice, flour, pulses, and cooking oils', is_active: true },
+        { id: 2, name: 'Dairy & Bakery', description: 'Fresh milk, paneer, bread, and butter', is_active: true },
+        { id: 3, name: 'Fresh Produce', description: 'Daily vegetables and seasonal fruits', is_active: true },
+        { id: 4, name: 'Household Care', description: 'Dishwash, detergent, and cleaning supplies', is_active: true },
+      ],
+      products: [
+        { id: 1, category_id: 1, name: 'Basmati Rice Premium', unit: '5 kg', price: 420, description: 'Aged long-grain aromatic basmati rice', is_active: true },
+        { id: 2, category_id: 1, name: 'Whole Wheat Chakki Atta', unit: '5 kg', price: 245, description: 'Stone-ground fresh whole wheat flour', is_active: true },
+        { id: 3, category_id: 2, name: 'Fresh Toned Milk', unit: '1 L', price: 56, description: 'Pasteurized daily milk pouch', is_active: true },
+        { id: 4, category_id: 2, name: 'Multigrain Sandwich Bread', unit: '400 g', price: 48, description: 'Soft freshly baked multigrain loaf', is_active: true },
+        { id: 5, category_id: 3, name: 'Farm Fresh Tomatoes', unit: '1 kg', price: 38, description: 'Ripe local farm tomatoes', is_active: true },
+        { id: 6, category_id: 4, name: 'Liquid Dishwash Gel', unit: '750 ml', price: 155, description: 'Concentrated lemon dishwash gel', is_active: true },
+        { id: 7, category_id: 1, name: 'Cold Pressed Mustard Oil', unit: '1 L', price: 185, description: 'Pure kachi ghani mustard oil', is_active: true },
+        { id: 8, category_id: 2, name: 'Fresh Malai Paneer', unit: '200 g', price: 92, description: 'Soft cottage cheese pack', is_active: true },
+      ],
+      stores: [
+        { id: 1, owner_id: 2, name: 'FreshMart Local (C-Scheme)', phone: '9829011101', address: '14 Ahinsa Circle, C-Scheme', city: 'Jaipur', pincode: '302001', latitude: 26.9089, longitude: 75.8005, is_open: true },
+        { id: 2, owner_id: 2, name: 'GreenBasket Express (Vaishali)', phone: '9829011102', address: '88 Amrapali Marg, Vaishali Nagar', city: 'Jaipur', pincode: '302019', latitude: 26.9116, longitude: 75.7445, is_open: true },
+        { id: 3, owner_id: 1, name: 'CityCorner Kirana (Malviya Nagar)', phone: '9829011104', address: 'Sector 4, Malviya Nagar', city: 'Jaipur', pincode: '302017', latitude: 26.8580, longitude: 75.8180, is_open: true },
+        { id: 4, owner_id: 1, name: 'Highway Mega Mart (Outskirts >15 km)', phone: '9829011103', address: 'Sitapura Industrial Area', city: 'Jaipur', pincode: '302022', latitude: 26.7620, longitude: 75.8590, is_open: true },
+      ],
+      store_products: [
+        { id: 1, store_id: 1, product_id: 1, stock: 24, low_stock_threshold: 5, is_available: true },
+        { id: 2, store_id: 1, product_id: 2, stock: 18, low_stock_threshold: 5, is_available: true },
+        { id: 3, store_id: 1, product_id: 3, stock: 30, low_stock_threshold: 5, is_available: true },
+        { id: 4, store_id: 1, product_id: 4, stock: 4, low_stock_threshold: 5, is_available: true },
+        { id: 5, store_id: 1, product_id: 5, stock: 15, low_stock_threshold: 5, is_available: true },
+        { id: 6, store_id: 1, product_id: 6, stock: 3, low_stock_threshold: 5, is_available: true },
+        { id: 7, store_id: 1, product_id: 7, stock: 12, low_stock_threshold: 5, is_available: true },
+        { id: 8, store_id: 1, product_id: 8, stock: 0, low_stock_threshold: 5, is_available: true },
+        { id: 9, store_id: 2, product_id: 1, stock: 16, low_stock_threshold: 5, is_available: true },
+        { id: 10, store_id: 2, product_id: 2, stock: 22, low_stock_threshold: 5, is_available: true },
+        { id: 11, store_id: 2, product_id: 3, stock: 25, low_stock_threshold: 5, is_available: true },
+        { id: 12, store_id: 2, product_id: 4, stock: 14, low_stock_threshold: 5, is_available: true },
+        { id: 13, store_id: 2, product_id: 5, stock: 19, low_stock_threshold: 5, is_available: true },
+        { id: 14, store_id: 2, product_id: 6, stock: 11, low_stock_threshold: 5, is_available: true },
+        { id: 15, store_id: 2, product_id: 7, stock: 9, low_stock_threshold: 5, is_available: true },
+        { id: 16, store_id: 2, product_id: 8, stock: 10, low_stock_threshold: 5, is_available: true },
+        { id: 17, store_id: 3, product_id: 1, stock: 12, low_stock_threshold: 5, is_available: true },
+        { id: 18, store_id: 3, product_id: 3, stock: 20, low_stock_threshold: 5, is_available: true },
+        { id: 19, store_id: 3, product_id: 5, stock: 14, low_stock_threshold: 5, is_available: true },
+        { id: 20, store_id: 3, product_id: 8, stock: 8, low_stock_threshold: 5, is_available: true },
+      ],
+      carts: {},
+      orders: [
+        {
+          id: 101,
+          order_number: 'HL-DEMO101',
+          user_id: 3,
+          store_id: 1,
+          address_id: 1,
+          distance_km: 1.37,
+          subtotal: 476,
+          delivery_fee: 20,
+          total_amount: 496,
+          status: 'delivered',
+          created_at: '2026-12-06T10:15:00Z',
+          items: [
+            { product_id: 1, product_name: 'Basmati Rice Premium', quantity: 1, unit_price: 420, line_total: 420 },
+            { product_id: 3, product_name: 'Fresh Toned Milk', quantity: 1, unit_price: 56, line_total: 56 },
+          ],
+          payment: { method: 'online_simulated', status: 'paid', transaction_ref: 'SIM-TXN-88412A', amount: 496 },
+          delivery: { delivery_person_name: 'Vikram Singh', delivery_person_phone: '9829099112', status: 'delivered' },
+        },
+      ],
+      audit_logs: [
+        { id: 1, user_email: 'admin@hyperlocal.test', action: 'system_boot', details: 'Seeded 12-table relational model (React + Laravel spec)', ip_address: '127.0.0.1', created_at: '2026-12-06T09:00:00Z' },
+        { id: 2, user_email: 'customer@hyperlocal.test', action: 'order_created', details: 'Order HL-DEMO101 assigned to FreshMart Local (1.37 km)', ip_address: '127.0.0.1', created_at: '2026-12-06T10:15:00Z' },
+      ],
+    };
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (Number(deg) * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Number((2 * R * Math.asin(Math.sqrt(a))).toFixed(2));
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const copy = JSON.parse(JSON.stringify(INITIAL_DB));
+      saveDb(copy);
+      return copy;
+    }
+
+    function saveDb(db) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
+    }
+
+    function logAudit(db, user, action, details) {
+      db.audit_logs.unshift({
+        id: Date.now(),
+        user_email: user?.email || 'guest',
+        action,
+        details,
+        ip_address: '127.0.0.1',
+        created_at: new Date().toISOString(),
+      });
+    }
+
+    const state = {
+      route: 'home',
+      userId: Number(localStorage.getItem('hl_live_uid') || 0) || null,
+      location: { ...PIN_COORDS['302001'], pincode: '302001' },
+      categoryId: '',
+      q: '',
+      onlyInStock: false,
+      notice: '',
+      error: '',
+      selectedProductId: null,
+      selectedOrderId: null,
+      selectedAddressId: 1,
+      paymentMethod: 'cod',
+      manageTab: 'dashboard',
+      onlyLowStock: false,
+    };
+
+    function currentUser(db) {
+      return state.userId ? db.users.find((u) => u.id === state.userId) : null;
+    }
+
+    function getCart(db, uid) {
+      const raw = db.carts[uid] || [];
+      const items = raw.map((r) => ({ ...r, product: db.products.find((p) => p.id === r.product_id) })).filter((r) => r.product);
+      const subtotal = items.reduce((s, i) => s + i.quantity * i.product.price, 0);
+      return { items, subtotal: Number(subtotal.toFixed(2)) };
+    }
+
+    function findNearestEligibleStore(db, uid, addressId) {
+      const addr = db.addresses.find((a) => a.id === Number(addressId) && a.user_id === uid);
+      if (!addr) return { eligible: false, message: 'Select a delivery address.' };
+      const cart = getCart(db, uid);
+      if (!cart.items.length) return { eligible: false, message: 'Your cart is empty.' };
+
+      const candidates = db.stores
+        .filter((s) => s.is_open)
+        .map((s) => ({ store: s, distance_km: haversineKm(addr.latitude, addr.longitude, s.latitude, s.longitude) }))
+        .filter((c) => c.distance_km <= MAX_RADIUS_KM)
+        .sort((a, b) => a.distance_km - b.distance_km);
+
+      for (const c of candidates) {
+        const ok = cart.items.every((item) => {
+          const sp = db.store_products.find((r) => r.store_id === c.store.id && r.product_id === item.product_id && r.is_available);
+          return sp && sp.stock >= item.quantity;
+        });
+        if (ok) return { eligible: true, store: c.store, distance_km: c.distance_km };
+      }
+      return { eligible: false, message: 'No open store within 15 km holds complete stock for every item in your cart.' };
+    }
+
+    function go(route, extra = {}) {
+      Object.assign(state, { route, notice: '', error: '', ...extra });
+      render();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    }
+
+    function render() {
+      const db = loadDb();
+      const user = currentUser(db);
+      const cart = user ? getCart(db, user.id) : { items: [], subtotal: 0 };
+      const cartCount = cart.items.reduce((s, i) => s + i.quantity, 0);
+
+      // Navbar
+      document.getElementById('navbar').innerHTML = `
+        <div class="brand" onclick="go('home')">
+          <span>&#128722; NearCart</span>
+          <span class="badge badge-info">${esc(state.location.label)} (15 km)</span>
+          <span class="badge badge-muted">Live Interactive Demo</span>
+        </div>
+        <div class="row-flex">
+          <button class="btn" onclick="go('home')">Catalog</button>
+          <button class="btn" onclick="go('stores')">Nearby Stores</button>
+          ${(!user || user.role === 'customer') ? `<button class="btn" onclick="go('cart')">Cart (${cartCount})</button>` : ''}
+          ${user?.role === 'customer' ? `<button class="btn" onclick="go('orders')">My Orders</button>` : ''}
+          ${user?.role === 'store_owner' ? `<button class="btn btn-primary" onclick="go('manage')">Store Panel</button>` : ''}
+          ${user?.role === 'admin' ? `<button class="btn btn-primary" onclick="go('manage')">Admin Console</button>` : ''}
+          ${user ? `
+            <button class="btn" onclick="go('profile')">${esc(user.name.split(' ')[0])}</button>
+            <button class="btn" onclick="doLogout()">Logout</button>
+          ` : `<button class="btn btn-primary" onclick="go('login')">Login</button>`}
+        </div>
+      `;
+
+      const app = document.getElementById('app');
+      const alerts = `
+        ${state.notice ? `<div class="alert alert-success">${esc(state.notice)}</div>` : ''}
+        ${state.error ? `<div class="alert alert-error">${esc(state.error)}</div>` : ''}
+      `;
+
+      if (state.route === 'home') {
+        const storesWithDist = db.stores.map((s) => ({
+          ...s,
+          distance_km: haversineKm(state.location.lat, state.location.lng, s.latitude, s.longitude),
+        })).sort((a, b) => a.distance_km - b.distance_km);
+        const nearbyOpen = storesWithDist.filter((s) => s.is_open && s.distance_km <= MAX_RADIUS_KM);
+        const openIds = new Set(nearbyOpen.map((s) => s.id));
+
+        const prods = db.products
+          .filter((p) => p.is_active)
+          .filter((p) => !state.categoryId || String(p.category_id) === String(state.categoryId))
+          .filter((p) => !state.q || p.name.toLowerCase().includes(state.q.toLowerCase()))
+          .map((p) => {
+            const cat = db.categories.find((c) => c.id === p.category_id);
+            const cnt = db.store_products.filter((sp) => sp.product_id === p.id && sp.is_available && sp.stock > 0 && openIds.has(sp.store_id)).length;
+            return { ...p, cat, cnt };
+          })
+          .filter((p) => !state.onlyInStock || p.cnt > 0);
+
+        app.innerHTML = `
+          ${alerts}
+          <section class="hero">
+            <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">Haversine Nearest-Store Delivery (&le; 15 km)</span>
+            <h1 style="margin:8px 0 4px;">Order Daily Essentials From Nearby Open Stores</h1>
+            <p style="margin:0 0 14px;opacity:0.92;">Enter PIN (try 302001, 302017, or 302019) or detect location to match with local stores holding stock.</p>
+            <div class="row-flex">
+              <input id="pin-input" class="input" style="max-width:200px;" value="${esc(state.location.pincode)}" placeholder="PIN Code" />
+              <button class="btn" onclick="applyPin()">Find Nearby Stores</button>
+              <button class="btn" onclick="detectGps()">Use Browser GPS</button>
+              <span style="font-size:0.86rem;"><strong>${nearbyOpen.length}</strong> open store(s) within 15 km</span>
+            </div>
+          </section>
+
+          <section>
+            <div class="between" style="margin-bottom:10px;">
+              <h2 style="margin:0;font-size:1.1rem;">Open Stores Nearest to You</h2>
+              <button class="btn" onclick="go('stores')">Compare All Stores &rarr;</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+              ${nearbyOpen.map((s) => `
+                <div class="card" style="padding:14px;">
+                  <div class="between"><strong>${esc(s.name)}</strong><span class="badge badge-success">${s.distance_km} km</span></div>
+                  <div style="font-size:0.83rem;color:var(--muted);margin-top:4px;">${esc(s.address)} (${esc(s.pincode)})</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section>
+            <div class="between" style="margin-bottom:12px;">
+              <div class="row-flex">
+                <button class="btn ${!state.categoryId ? 'btn-primary' : ''}" onclick="setCat('')">All</button>
+                ${db.categories.map((c) => `<button class="btn ${String(state.categoryId) === String(c.id) ? 'btn-primary' : ''}" onclick="setCat('${c.id}')">${esc(c.name)}</button>`).join('')}
+              </div>
+              <div class="row-flex">
+                <input class="input" style="width:210px;" placeholder="Search products..." value="${esc(state.q)}" oninput="setSearch(this.value)" />
+                <label style="font-size:0.85rem;display:flex;gap:6px;align-items:center;">
+                  <input type="checkbox" ${state.onlyInStock ? 'checked' : ''} onchange="toggleInStock(this.checked)" /> In Stock Nearby
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-cards">
+              ${prods.map((p) => `
+                <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                  <div>
+                    <div class="between" style="margin-bottom:6px;">
+                      <span class="badge badge-muted">${esc(p.cat?.name)}</span>
+                      <span class="badge ${p.cnt > 0 ? 'badge-success' : 'badge-danger'}">${p.cnt > 0 ? `${p.cnt} store(s) nearby` : 'Out nearby'}</span>
+                    </div>
+                    <h3 style="margin:4px 0;font-size:1rem;cursor:pointer;color:var(--primary);" onclick="go('product',{selectedProductId:${p.id}})">${esc(p.name)}</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--muted);">${esc(p.unit)} &middot; ${esc(p.description)}</p>
+                  </div>
+                  <div class="between" style="padding-top:10px;border-top:1px solid var(--border);">
+                    <strong style="font-size:1.05rem;">INR ${p.price}</strong>
+                    <button class="btn btn-primary" ${p.cnt === 0 ? 'disabled' : ''} onclick="addCart(${p.id})">Add to Cart</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      } else if (state.route === 'stores') {
+        const stores = db.stores.map((s) => {
+          const d = haversineKm(state.location.lat, state.location.lng, s.latitude, s.longitude);
+          return { ...s, d, ok: d <= MAX_RADIUS_KM };
+        }).sort((a, b) => a.d - b.d);
+        app.innerHTML = `
+          ${alerts}
+          <h1 style="margin:0;">Registered Stores &amp; Haversine Distance (15 km Window)</h1>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Store</th><th>Address</th><th>Coordinates</th><th>Haversine Distance</th><th>Status</th></tr></thead>
+              <tbody>
+                ${stores.map((s) => `
+                  <tr style="opacity:${s.ok && s.is_open ? 1 : 0.6};">
+                    <td><strong>${esc(s.name)}</strong><div style="font-size:0.8rem;color:var(--muted);">${esc(s.phone)}</div></td>
+                    <td>${esc(s.address)}, ${esc(s.city)} - ${esc(s.pincode)}</td>
+                    <td><code>${s.latitude}, ${s.longitude}</code></td>
+                    <td><strong>${s.d} km</strong> ${!s.ok ? '<span class="badge badge-danger">Exceeds 15 km</span>' : ''}</td>
+                    <td><span class="badge ${s.is_open ? 'badge-success' : 'badge-danger'}">${s.is_open ? 'Open' : 'Closed'}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.route === 'product') {
+        const p = db.products.find((x) => x.id === state.selectedProductId);
+        const rows = db.store_products.filter((sp) => sp.product_id === p.id).map((sp) => {
+          const st = db.stores.find((s) => s.id === sp.store_id);
+          return { st, sp, d: haversineKm(state.location.lat, state.location.lng, st.latitude, st.longitude) };
+        }).sort((a, b) => a.d - b.d);
+        app.innerHTML = `
+          ${alerts}
+          <button class="btn" style="width:fit-content;" onclick="go('home')">&larr; Back to Catalog</button>
+          <div class="card">
+            <h1 style="margin:0 0 6px;">${esc(p.name)}</h1>
+            <p style="margin:0 0 12px;color:var(--muted);">${esc(p.unit)} &middot; ${esc(p.description)}</p>
+            <div class="row-flex">
+              <strong style="font-size:1.3rem;">INR ${p.price}</strong>
+              <button class="btn btn-primary" onclick="addCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+          <div class="card table-wrap">
+            <h2 style="margin-top:0;font-size:1.05rem;">Stock Across Stores</h2>
+            <table>
+              <thead><tr><th>Store</th><th>Distance</th><th>Status</th><th>Stock</th></tr></thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr>
+                    <td>${esc(r.st.name)}</td>
+                    <td>${r.d} km ${r.d > MAX_RADIUS_KM ? '<span class="badge badge-danger">&gt;15 km</span>' : ''}</td>
+                    <td><span class="badge ${r.st.is_open ? 'badge-success' : 'badge-danger'}">${r.st.is_open ? 'Open' : 'Closed'}</span></td>
+                    <td><strong>${r.sp.stock}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.route === 'login') {
+        app.innerHTML = `
+          <div style="max-width:460px;margin:16px auto;width:100%;">
+            <div class="card" style="display:grid;gap:12px;">
+              <h1 style="margin:0;font-size:1.35rem;">Sign In (RBAC &amp; Lockout Protection)</h1>
+              <p style="margin:0;font-size:0.84rem;color:var(--muted);">5 consecutive failed logins trigger a 15-minute lockout logged in <code>audit_logs</code>.</p>
+              ${alerts}
+              <form onsubmit="doLogin(event)" style="display:grid;gap:10px;">
+                <input id="login-email" class="input" type="email" required value="customer@hyperlocal.test" placeholder="Email" />
+                <input id="login-pass" class="input" type="password" required value="Customer@1234" placeholder="Password" />
+                <button class="btn btn-primary" type="submit">Sign In</button>
+              </form>
+              <div style="border-top:1px solid var(--border);padding-top:10px;display:grid;gap:8px;">
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;">ONE-CLICK DEMO ACCOUNTS</div>
+                <div class="row-flex">
+                  <button class="btn" onclick="fillLogin('customer@hyperlocal.test','Customer@1234')">Customer</button>
+                  <button class="btn" onclick="fillLogin('owner1@hyperlocal.test','Owner@1234')">Store Owner</button>
+                  <button class="btn" onclick="fillLogin('admin@hyperlocal.test','Admin@1234')">Admin</button>
+                </div>
+                <button class="btn" onclick="resetDemo()">Reset Demo Database</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.route === 'cart') {
+        app.innerHTML = `
+          ${alerts}
+          <h1 style="margin:0;">Shopping Cart</h1>
+          ${cart.items.length === 0 ? `<div class="card">Cart is empty. <button class="btn btn-primary" onclick="go('home')">Shop Now</button></div>` : `
+            <div class="card table-wrap">
+              <table>
+                <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+                <tbody>
+                  ${cart.items.map((i) => `
+                    <tr>
+                      <td><strong>${esc(i.product.name)}</strong></td>
+                      <td>INR ${i.product.price}</td>
+                      <td>
+                        <button class="btn" onclick="chgQty(${i.product_id}, ${i.quantity - 1})">-</button>
+                        <strong style="margin:0 6px;">${i.quantity}</strong>
+                        <button class="btn" onclick="chgQty(${i.product_id}, ${i.quantity + 1})">+</button>
+                      </td>
+                      <td><strong>INR ${i.quantity * i.product.price}</strong></td>
+                      <td><button class="btn btn-danger" onclick="remCart(${i.product_id})">Remove</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+              <div class="between" style="margin-top:14px;">
+                <strong>Subtotal: INR ${cart.subtotal} + Delivery INR 20 = INR ${cart.subtotal + 20}</strong>
+                <button class="btn btn-primary" onclick="go('checkout')">Proceed to Checkout</button>
+              </div>
+            </div>
+          `}
+        `;
+      } else if (state.route === 'checkout') {
+        const addrs = db.addresses.filter((a) => a.user_id === user.id);
+        if (!addrs.some((a) => a.id === state.selectedAddressId) && addrs[0]) state.selectedAddressId = addrs[0].id;
+        const match = findNearestEligibleStore(db, user.id, state.selectedAddressId);
+
+        app.innerHTML = `
+          ${alerts}
+          <h1 style="margin:0;">Checkout &amp; Nearest Eligible Store Routing</h1>
+          <div class="card" style="display:grid;gap:10px;">
+            <h2 style="margin:0;font-size:1.05rem;">1. Select Delivery Address</h2>
+            ${addrs.map((a) => `
+              <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+                <input type="radio" name="addr" ${state.selectedAddressId === a.id ? 'checked' : ''} onchange="selAddr(${a.id})" />
+                <div><strong>${esc(a.label)}</strong> &middot; ${esc(a.street)}, ${esc(a.city)} (${esc(a.pincode)}) <div style="font-size:0.78rem;color:var(--muted);">${a.latitude}, ${a.longitude}</div></div>
+              </label>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:1.05rem;">2. Automatic Nearest Store Match (&le; 15 km + Full Cart Stock)</h2>
+            ${match.eligible
+              ? `<div class="alert alert-success">Assigned Store: <strong>${esc(match.store.name)}</strong> (${match.distance_km} km away) &mdash; all items verified in stock!</div>`
+              : `<div class="alert alert-warning">${esc(match.message)}</div>`
+            }
+          </div>
+
+          <div class="card" style="display:grid;gap:10px;">
+            <h2 style="margin:0;font-size:1.05rem;">3. Payment Method</h2>
+            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;">
+              <input type="radio" name="pay" ${state.paymentMethod === 'cod' ? 'checked' : ''} onchange="state.paymentMethod='cod'" />
+              <div><strong>Cash on Delivery (COD)</strong></div>
+            </label>
+            <label style="display:flex;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;">
+              <input type="radio" name="pay" ${state.paymentMethod === 'online_simulated' ? 'checked' : ''} onchange="state.paymentMethod='online_simulated'" />
+              <div><strong>Online Payment (Academic Simulation Mode)</strong><div style="font-size:0.8rem;color:var(--muted);">Generates simulated receipt ID without charging real money.</div></div>
+            </label>
+            <div class="between">
+              <strong>Total Payable: INR ${cart.subtotal + 20}</strong>
+              <button class="btn btn-primary" ${match.eligible ? '' : 'disabled'} onclick="placeOrder()">Confirm &amp; Place Order</button>
+            </div>
+          </div>
+        `;
+      } else if (state.route === 'orders') {
+        const myOrders = db.orders.filter((o) => o.user_id === user.id);
+        app.innerHTML = `
+          ${alerts}
+          <h1 style="margin:0;">My Orders</h1>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Order #</th><th>Assigned Store</th><th>Distance</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                ${myOrders.map((o) => {
+                  const st = db.stores.find((s) => s.id === o.store_id);
+                  return `
+                    <tr>
+                      <td><strong>${esc(o.order_number)}</strong></td>
+                      <td>${esc(st?.name)}</td>
+                      <td>${o.distance_km} km</td>
+                      <td>INR ${o.total_amount}</td>
+                      <td><span class="badge badge-info">${esc(o.payment?.method)} (${esc(o.payment?.status)})</span></td>
+                      <td><span class="badge ${o.status === 'delivered' ? 'badge-success' : o.status === 'canceled' ? 'badge-danger' : 'badge-warning'}">${esc(o.status)}</span></td>
+                      <td><button class="btn" onclick="go('order_detail',{selectedOrderId:${o.id}})">Track / Receipt</button></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.route === 'order_detail') {
+        const o = db.orders.find((x) => x.id === state.selectedOrderId);
+        const st = db.stores.find((s) => s.id === o.store_id);
+        const steps = ['pending', 'confirmed', 'packing', 'out_for_delivery', 'delivered'];
+        const curIdx = steps.indexOf(o.status);
+        app.innerHTML = `
+          ${alerts}
+          <div class="between">
+            <h1 style="margin:0;">Order ${esc(o.order_number)}</h1>
+            <div class="row-flex">
+              <button class="btn" onclick="go('orders')">&larr; All Orders</button>
+              ${['pending', 'confirmed'].includes(o.status) ? `<button class="btn btn-danger" onclick="cancelOrd(${o.id})">Cancel Order</button>` : ''}
+            </div>
+          </div>
+          <div class="card">
+            <h2 style="margin-top:0;font-size:1rem;">Order Status Timeline</h2>
+            ${o.status === 'canceled' ? `<div class="alert alert-error">Order Canceled</div>` : `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">
+                ${steps.map((s, idx) => `<div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:${idx <= curIdx ? '#dcfce7' : 'var(--surface-alt)'};text-align:center;font-size:0.8rem;font-weight:${idx <= curIdx ? 700 : 500};">${s.replaceAll('_', ' ').toUpperCase()}</div>`).join('')}
+              </div>
+            `}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+            <div class="card">
+              <h3 style="margin-top:0;">Assigned Store</h3>
+              <p><strong>${esc(st?.name)}</strong> (${o.distance_km} km away)</p>
+              <p style="font-size:0.85rem;color:var(--muted);">Rider: ${esc(o.delivery?.delivery_person_name || 'Awaiting assignment')}</p>
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;">Payment Receipt</h3>
+              <p>Method: <strong>${esc(o.payment?.method)}</strong></p>
+              <p>Status: <span class="badge ${o.payment?.status === 'paid' ? 'badge-success' : 'badge-warning'}">${esc(o.payment?.status)}</span></p>
+              ${o.payment?.transaction_ref ? `<p>Ref: <code>${esc(o.payment.transaction_ref)}</code></p>` : ''}
+              <p>Total: <strong>INR ${o.total_amount}</strong></p>
+            </div>
+          </div>
+        `;
+      } else if (state.route === 'profile') {
+        const addrs = db.addresses.filter((a) => a.user_id === user.id);
+        app.innerHTML = `
+          ${alerts}
+          <h1 style="margin:0;">Account Profile (${esc(user.role)})</h1>
+          <div class="card">
+            <p><strong>Name:</strong> ${esc(user.name)} &nbsp; | &nbsp; <strong>Email:</strong> ${esc(user.email)} &nbsp; | &nbsp; <strong>Phone:</strong> ${esc(user.phone)}</p>
+          </div>
+          <div class="card">
+            <h2 style="margin-top:0;font-size:1.05rem;">Saved Addresses</h2>
+            ${addrs.map((a) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${esc(a.label)}</strong> &middot; ${esc(a.street)}, ${esc(a.city)} (${esc(a.pincode)})</div>`).join('')}
+          </div>
+        `;
+      } else if (state.route === 'manage') {
+        if (!user || !['admin', 'store_owner'].includes(user.role)) {
+          app.innerHTML = `<div class="alert alert-error"><strong>403 Forbidden:</strong> Admin or Store Owner role required.</div>`;
+          return;
+        }
+        const isAdmin = user.role === 'admin';
+        const scopedStoreIds = new Set(db.stores.filter((s) => isAdmin || s.owner_id === user.id).map((s) => s.id));
+        const scopedOrders = db.orders.filter((o) => scopedStoreIds.has(o.store_id));
+        const scopedInv = db.store_products.filter((sp) => scopedStoreIds.has(sp.store_id));
+        const lowCount = scopedInv.filter((sp) => sp.stock <= sp.low_stock_threshold).length;
+        const revenue = scopedOrders.filter((o) => o.status !== 'canceled').reduce((s, o) => s + o.total_amount, 0);
+
+        let body = '';
+        if (state.manageTab === 'dashboard') {
+          body = `
+            <div class="grid-kpis">
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Customers</div><strong style="font-size:1.4rem;">${db.users.filter((u) => u.role === 'customer').length}</strong></div>
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Open / Total Stores</div><strong style="font-size:1.4rem;">${db.stores.filter((s) => s.is_open).length} / ${db.stores.length}</strong></div>
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Orders</div><strong style="font-size:1.4rem;">${scopedOrders.length}</strong></div>
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Revenue</div><strong style="font-size:1.4rem;">INR ${revenue}</strong></div>
+              <div class="card"><div style="font-size:0.78rem;color:var(--muted);">Low-Stock Alerts</div><strong style="font-size:1.4rem;color:var(--warning);">${lowCount}</strong></div>
+            </div>
+            <div class="card">
+              <h2 style="margin-top:0;font-size:1.05rem;">Cloud Infrastructure Status (AWS EC2 / S3 / CloudWatch)</h2>
+              <div class="row-flex">
+                <span class="badge badge-success">HTTPS SSL Active</span>
+                <span class="badge badge-success">Daily mysqldump to AWS S3</span>
+                <span class="badge badge-info">CloudWatch Logs &amp; Auth Alerts</span>
+              </div>
+            </div>
+          `;
+        } else if (state.manageTab === 'stores') {
+          body = `
+            <div class="card table-wrap">
+              <table>
+                <thead><tr><th>Store</th><th>Address</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${db.stores.filter((s) => isAdmin || s.owner_id === user.id).map((s) => `
+                    <tr>
+                      <td><strong>${esc(s.name)}</strong></td>
+                      <td>${esc(s.address)} (${esc(s.pincode)})</td>
+                      <td><span class="badge ${s.is_open ? 'badge-success' : 'badge-danger'}">${s.is_open ? 'Open' : 'Closed'}</span></td>
+                      <td><button class="btn" onclick="toggleOpen(${s.id})">${s.is_open ? 'Close Store' : 'Open Store'}</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (state.manageTab === 'inventory') {
+          const rows = state.onlyLowStock ? scopedInv.filter((r) => r.stock <= r.low_stock_threshold) : scopedInv;
+          body = `
+            <div class="card table-wrap">
+              <div class="between" style="margin-bottom:10px;">
+                <h2 style="margin:0;font-size:1.05rem;">Inventory &amp; Low-Stock Alerts</h2>
+                <label style="font-size:0.85rem;display:flex;gap:6px;align-items:center;">
+                  <input type="checkbox" ${state.onlyLowStock ? 'checked' : ''} onchange="state.onlyLowStock=this.checked;render();" /> Low Stock Only
+                </label>
+              </div>
+              <table>
+                <thead><tr><th>Store</th><th>Product</th><th>Stock</th><th>Alert</th><th>Edit</th></tr></thead>
+                <tbody>
+                  ${rows.map((r) => {
+                    const st = db.stores.find((s) => s.id === r.store_id);
+                    const pr = db.products.find((p) => p.id === r.product_id);
+                    return `
+                      <tr>
+                        <td>${esc(st?.name)}</td>
+                        <td><strong>${esc(pr?.name)}</strong></td>
+                        <td><strong>${r.stock}</strong></td>
+                        <td>${r.stock === 0 ? '<span class="badge badge-danger">Out of Stock</span>' : r.stock <= r.low_stock_threshold ? '<span class="badge badge-warning">Low Stock</span>' : '<span class="badge badge-success">Healthy</span>'}</td>
+                        <td>
+                          <button class="btn" onclick="editStock(${r.id}, ${r.stock + 5})">+5</button>
+                          <button class="btn" onclick="editStock(${r.id}, ${Math.max(0, r.stock - 1)})">-1</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (state.manageTab === 'orders') {
+          body = `
+            <div class="card table-wrap">
+              <table>
+                <thead><tr><th>Order</th><th>Store</th><th>Total</th><th>Status</th><th>Advance Status</th></tr></thead>
+                <tbody>
+                  ${scopedOrders.map((o) => {
+                    const st = db.stores.find((s) => s.id === o.store_id);
+                    return `
+                      <tr>
+                        <td><strong>${esc(o.order_number)}</strong></td>
+                        <td>${esc(st?.name)} (${o.distance_km} km)</td>
+                        <td>INR ${o.total_amount}</td>
+                        <td><span class="badge badge-info">${esc(o.status)}</span></td>
+                        <td class="row-flex">
+                          ${['confirmed', 'packing', 'out_for_delivery', 'delivered'].map((s) => `<button class="btn" onclick="setOrdStatus(${o.id},'${s}')">${s.replaceAll('_', ' ')}</button>`).join('')}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (state.manageTab === 'audit' && isAdmin) {
+          body = `
+            <div class="card table-wrap">
+              <h2 style="margin-top:0;font-size:1.05rem;">Security Audit Logs (Module 17)</h2>
+              <table>
+                <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+                <tbody>
+                  ${db.audit_logs.map((l) => `
+                    <tr>
+                      <td style="font-size:0.78rem;">${esc(new Date(l.created_at).toLocaleString())}</td>
+                      <td>${esc(l.user_email)}</td>
+                      <td><span class="badge badge-info">${esc(l.action)}</span></td>
+                      <td>${esc(l.details)}</td>
+                      <td><code>${esc(l.ip_address)}</code></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        app.innerHTML = `
+          ${alerts}
+          <div class="between">
+            <div>
+              <h1 style="margin:0;">${isAdmin ? 'Admin Console' : 'Store Owner Workspace'}</h1>
+              <div style="font-size:0.84rem;color:var(--muted);">Signed in as ${esc(user.email)} (${esc(user.role)})</div>
+            </div>
+            <div class="row-flex">
+              ${['dashboard', 'stores', 'inventory', 'orders', ...(isAdmin ? ['audit'] : [])].map((t) => `
+                <button class="btn ${state.manageTab === t ? 'btn-primary' : ''}" onclick="state.manageTab='${t}';render();">${t.toUpperCase()}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${body}
+        `;
+      }
+    }
+
+    // Global action handlers
+    window.applyPin = () => {
+      const val = document.getElementById('pin-input').value.trim();
+      if (PIN_COORDS[val]) {
+        state.location = { ...PIN_COORDS[val], pincode: val };
+        state.notice = `Location updated to ${PIN_COORDS[val].label} (${val}).`;
+        state.error = '';
+      } else {
+        state.error = 'Try demo PINs 302001, 302017, or 302019.';
+      }
+      render();
+    };
+    window.detectGps = () => {
+      if (!navigator.geolocation) { state.error = 'Geolocation unavailable.'; render(); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { state.location = { label: 'Browser GPS', lat: Number(pos.coords.latitude.toFixed(4)), lng: Number(pos.coords.longitude.toFixed(4)), pincode: 'GPS' }; state.notice = 'Detected browser coordinates.'; render(); },
+        () => { state.error = 'Location permission denied. Using PIN lookup.'; render(); }
+      );
+    };
+    window.setCat = (id) => { state.categoryId = id; render(); };
+    window.setSearch = (q) => { state.q = q; render(); };
+    window.toggleInStock = (v) => { state.onlyInStock = v; render(); };
+    window.addCart = (pid) => {
+      const db = loadDb();
+      const user = currentUser(db);
+      if (!user) { go('login'); return; }
+      const list = db.carts[user.id] || [];
+      const row = list.find((i) => i.product_id === pid);
+      if (row) row.quantity += 1; else list.push({ product_id: pid, quantity: 1 });
+      db.carts[user.id] = list;
+      saveDb(db);
+      state.notice = 'Added item to cart.';
+      render();
+    };
+    window.chgQty = (pid, qty) => {
+      const db = loadDb();
+      const list = db.carts[state.userId] || [];
+      const row = list.find((i) => i.product_id === pid);
+      if (row) row.quantity = Math.max(1, qty);
+      saveDb(db);
+      render();
+    };
+    window.remCart = (pid) => {
+      const db = loadDb();
+      db.carts[state.userId] = (db.carts[state.userId] || []).filter((i) => i.product_id !== pid);
+      saveDb(db);
+      render();
+    };
+    window.fillLogin = (email, pass) => {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-pass').value = pass;
+    };
+    window.doLogin = (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const db = loadDb();
+      const user = db.users.find((u) => u.email === email);
+      if (user && user.locked_until && new Date(user.locked_until) > new Date()) {
+        state.error = 'Your account is temporarily locked for 15 minutes due to 5 failed login attempts.';
+        render();
+        return;
+      }
+      if (!user || user.password !== pass) {
+        if (user) {
+          user.failed_attempts = (user.failed_attempts || 0) + 1;
+          if (user.failed_attempts >= 5) {
+            user.locked_until = new Date(Date.now() + 15 * 60000).toISOString();
+            logAudit(db, user, 'account_locked', 'Locked 15 min after 5 failed logins');
+          } else {
+            logAudit(db, user, 'login_failed', `Attempt ${user.failed_attempts} failed`);
+          }
+          saveDb(db);
+        }
+        state.error = 'Invalid email or password.';
+        render();
+        return;
+      }
+      user.failed_attempts = 0;
+      user.locked_until = null;
+      logAudit(db, user, 'login_success', `Logged in as ${user.role}`);
+      saveDb(db);
+      state.userId = user.id;
+      localStorage.setItem('hl_live_uid', String(user.id));
+      go(user.role === 'customer' ? 'home' : 'manage');
+    };
+    window.doLogout = () => {
+      state.userId = null;
+      localStorage.removeItem('hl_live_uid');
+      go('login');
+    };
+    window.resetDemo = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state.notice = 'Demo database reset to initial seed.';
+      state.error = '';
+      render();
+    };
+    window.selAddr = (id) => { state.selectedAddressId = id; render(); };
+    window.placeOrder = () => {
+      const db = loadDb();
+      const user = currentUser(db);
+      const match = findNearestEligibleStore(db, user.id, state.selectedAddressId);
+      if (!match.eligible) { state.error = match.message; render(); return; }
+      const cart = getCart(db, user.id);
+      const total = cart.subtotal + 20;
+      const isOnline = state.paymentMethod === 'online_simulated';
+      const order = {
+        id: Math.max(100, ...db.orders.map((o) => o.id)) + 1,
+        order_number: `HL-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+        user_id: user.id,
+        store_id: match.store.id,
+        address_id: state.selectedAddressId,
+        distance_km: match.distance_km,
+        subtotal: cart.subtotal,
+        delivery_fee: 20,
+        total_amount: total,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+        items: cart.items.map((i) => ({ product_id: i.product_id, product_name: i.product.name, quantity: i.quantity, unit_price: i.product.price, line_total: i.quantity * i.product.price })),
+        payment: { method: state.paymentMethod, status: isOnline ? 'paid' : 'pending', transaction_ref: isOnline ? `SIM-TXN-${Math.random().toString(36).slice(2, 8).toUpperCase()}` : null, amount: total },
+        delivery: { delivery_person_name: null, delivery_person_phone: null, status: 'pending' },
+      };
+      cart.items.forEach((i) => {
+        const sp = db.store_products.find((r) => r.store_id === match.store.id && r.product_id === i.product_id);
+        if (sp) sp.stock -= i.quantity;
+      });
+      db.orders.unshift(order);
+      db.carts[user.id] = [];
+      logAudit(db, user, 'order_created', `Order ${order.order_number} assigned to ${match.store.name} (${match.distance_km} km)`);
+      saveDb(db);
+      go('order_detail', { selectedOrderId: order.id, notice: `Order ${order.order_number} assigned to ${match.store.name}!` });
+    };
+    window.cancelOrd = (oid) => {
+      const db = loadDb();
+      const user = currentUser(db);
+      const o = db.orders.find((x) => x.id === oid && x.user_id === state.userId);
+      if (!o || !['pending', 'confirmed'].includes(o.status)) return;
+      o.items.forEach((i) => {
+        const sp = db.store_products.find((r) => r.store_id === o.store_id && r.product_id === i.product_id);
+        if (sp) sp.stock += i.quantity;
+      });
+      o.status = 'canceled';
+      o.delivery.status = 'canceled';
+      if (o.payment.status === 'paid') o.payment.status = 'refunded';
+      logAudit(db, user, 'order_canceled', `Canceled order ${o.order_number}`);
+      saveDb(db);
+      state.notice = `Order ${o.order_number} canceled and stock restored.`;
+      render();
+    };
+    window.toggleOpen = (sid) => {
+      const db = loadDb();
+      const user = currentUser(db);
+      const s = db.stores.find((x) => x.id === sid);
+      if (!s) return;
+      s.is_open = !s.is_open;
+      logAudit(db, user, 'store_toggled', `${s.name} open=${s.is_open}`);
+      saveDb(db);
+      render();
+    };
+    window.editStock = (spId, val) => {
+      const db = loadDb();
+      const user = currentUser(db);
+      const r = db.store_products.find((x) => x.id === spId);
+      if (!r) return;
+      r.stock = val;
+      logAudit(db, user, 'stock_updated', `Inventory #${spId} set to ${val}`);
+      saveDb(db);
+      render();
+    };
+    window.setOrdStatus = (oid, status) => {
+      const db = loadDb();
+      const user = currentUser(db);
+      const o = db.orders.find((x) => x.id === oid);
+      if (!o) return;
+      o.status = status;
+      if (status === 'delivered' && o.payment.method === 'cod') o.payment.status = 'paid';
+      logAudit(db, user, 'order_status_updated', `${o.order_number} -> ${status}`);
+      saveDb(db);
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

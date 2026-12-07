@@ -23,11 +23,17 @@ Traditional e-commerce platforms ship daily essentials from distant regional war
 hyperlocal-ecommerce/
 ├── frontend/                     # React + Vite web application (Customer, Store Owner, Admin)
 ├── backend/                      # Laravel REST API (place hyperlocal-backend-laravel.zip contents here)
+├── docs/                         # Self-contained GitHub Pages live demo (index.html)
 ├── PROJECT_MASTER_DOCUMENT.md    # Amity portal fields, 19-module spec, certificates, survey, viva
 ├── Hyperlocal_Ecommerce_Extended_Abstract.md
 ├── .gitignore                    # Excludes .env, node_modules, vendor, secrets
 └── README.md
 ```
+
+## One-Click Live Preview (GitHub Pages)
+
+Enable **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`** on GitHub to publish the verified interactive demo at:  
+`https://social-ai-tools.github.io/hyperlocal-ecommerce/`
 
 ## Demo Accounts (Seeded / Built-in Demo Mode)
 
